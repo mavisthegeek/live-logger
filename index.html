@@ -32,30 +32,33 @@ section{background:transparent;overflow:visible}#notes{display:grid;gap:10px;gri
 <main><div id=alert></div>
 <details id=guide><summary>第一次使用？看 3 步驟 · Quick start</summary>
 <ol><li>在日期後填寫場次名稱，例如「1220_開幕典禮」。下一場按「＋ 新場次」。<small>Use MMDD_Session Name, e.g. 1220_Opening. For the next one, choose ＋ New session.</small></li>
-<li>只想寫筆記？選「自由筆記」，按 Enter 就能換行。需要時間戳時，選「聽打」，填寫聽打者姓名，開始打字。每段第一個字會記下時間。按 Enter 或手機上的「下一段」開新段，Shift + Enter 在同一段換行。<small>Choose Notes for plain text, or Live notes for timestamped entries. Enter your name for live notes. The first character sets the time. Press Enter or tap Next on mobile. Shift + Enter adds a line.</small></li>
-<li>結束後按「下載本場筆記」，再開啟 Google Drive，選擇場次當天的資料夾並上傳 CSV。若要對照影片，先到頁底「影片校時」填入實際開錄時間，再下載。<small>Download the CSV, then open Google Drive and upload it to the folder for the session date. For video offsets, enter the recording start time under Video sync before downloading.</small></li></ol></details>
+<li>填寫聽打者姓名。現場先記講者姓名和金句原話，每句另開一段，選「❝ 金句」。第一個字會鎖定時間，方便剪輯組找回原片。<small>Enter your name. Start a new entry for each quote, include the speaker’s name and tag it Quote. The first character sets the timestamp.</small></li>
+<li>場後再寫摘要。要同時保存兩份紀錄，下載一次 Excel 即可。只交聽打紀錄時選 CSV。<small>Write the summary afterwards. Download one Excel workbook for both sheets, or CSV for timestamps only.</small></li></ol></details>
 <div class="bar sessionbar"><label>切換場次 Switch session<select id=sessions></select></label><button id=newSession>＋ 新場次 New session</button><label class=rename>場次名稱 Session name · MMDD_Session Name<input id=titleField placeholder="例：1220_開幕典禮"></label><label>聽打者姓名 Logger name<input id=writer size=16 placeholder="姓名 Name"></label><button class=danger id=deleteSession>刪除本場次 Delete session</button></div>
 <button hidden id=recover></button>
-<div id=modes role=group aria-label="筆記模式 Note mode"><button id=showLive aria-pressed=true aria-controls=timed>聽打 Live notes</button><button id=showPlain aria-pressed=false aria-controls=plain>自由筆記 Notes</button></div>
-<div id=timed><div class=bar><button id=clean class=danger>清除空白列 Clear blank rows</button><button id=undo hidden>復原 Undo</button><select class=push id=filter></select></div>
+<div id=modes role=group aria-label="筆記模式 Note mode"><button id=showLive aria-pressed=true aria-controls=timed>現場聽打 Live notes</button><button id=showPlain aria-pressed=false aria-controls=plain>場後摘要 Summary</button></div>
+<div class=bar><strong id=quotes style="color:#185547"></strong><small id=quoteTip></small></div>
+<div id=timed><p>聽到金句就開新段，記下「講者＋原話」，再選「❝ 金句」。按 Enter 或「下一段」繼續。<br>Start a fresh entry for each quote. Record the speaker and exact words, then select ❝ Quote.</p><div class=bar><button id=clean class=danger>清除空白列 Clear blank rows</button><button id=undo hidden>復原 Undo</button><select class=push id=filter></select></div>
 <div id=cleanPanel hidden role=status style="padding:12px;background:white;border-radius:10px;margin-bottom:12px"><span id=cleanMsg></span><div class=bar id=cleanActions><button id=noClean>取消 Cancel</button><button class=danger id=yesClean>確定清除 Confirm</button></div></div>
 <section><div class="row head"><span>首字 Start</span><span>原片 Clip / Offset</span><span>聽打 Notes</span><span>標記 Tag</span></div><div id=notes></div></section>
 <p>Enter 下一段 Next　·　Shift + Enter 換行 New line　·　空白列即時預覽，首字鎖定時間 Live until first input</p>
-<div class="bar delivery"><p>先下載 CSV，再開啟 Google Drive，選擇<strong id=dayHint>場次當天</strong>的資料夾並上傳剛下載的檔案。<br>Download the CSV, then open Google Drive and upload the file to the folder for <strong id=dayEn>the session date</strong>.</p><div class="actions"><button class=primary id=csv>1 · 下載本場筆記 Download CSV</button><a href="https://drive.google.com/drive/folders/141hCEsjKBWBgUNF5TxcUHq9OrpQCMmrz" target="_blank" rel="noopener noreferrer" id=drive>2 · 開啟 Google Drive ↗</a></div></div>
 </div>
 <div id=plain hidden>
-<p>按 Enter 換行，不記時間。寫完記得下載保存。<br>Press Enter for a new line. No timestamps. Remember to download a copy when you finish.</p>
-<textarea id=memo aria-label="自由筆記 Notes" placeholder="在這裡寫下想法、重點或待辦事項…&#10;Jot down ideas, key points or follow-ups…"></textarea>
-<div class=bar><small id=saveMemo role=status></small><button class="primary push" id=txt>下載筆記 Download TXT</button></div></div>
-<div class="bar delivery"><p>想把兩份筆記存成一個檔案？Excel 會分成「聽打」和「自由筆記」兩張工作表。交給剪輯組的 CSV 只含聽打紀錄。<br>Excel includes two sheets, Timestamps and Notes. The CSV for the editor contains only the timestamped entries.</p><button id=xlsx class=push>下載兩張工作表 Download Excel (.xlsx)</button></div>
+<p><b>人、事、時、地、物</b>　場後用幾句話整理重點，寫完記得下載保存。<br>Summarise the session after it ends. Remember to download a copy.</p>
+<p>人｜誰參與或分享？ Who was involved?<br>事｜發生了什麼？ What happened?<br>時｜什麼時候？ When?<br>地｜在哪裡？ Where?<br>物｜提到哪些物品或素材？ Which objects or materials featured?</p>
+<textarea id=memo aria-label="摘要 Summary" placeholder="在這裡寫摘要，不記時間。&#10;Write your summary here without timestamps."></textarea>
+<small id=saveMemo role=status></small></div>
+<div class="bar delivery"><p><b>一次下載，兩張工作表</b><br>Excel 包含本場的「聽打 Timestamps」和「摘要 Summary」。若只交聽打紀錄，請選 CSV。<br>One Excel file includes both sheets. Choose CSV to share timestamped entries only.</p>
+<div class=actions><button class=primary id=xlsx>下載完整紀錄 Excel (.xlsx)</button><button id=csv>只下載聽打 CSV</button><button id=txt>只下載摘要 TXT</button></div>
+<p>確認摘要可分享後，再將 Excel 上傳至<strong id=dayHint>場次當天</strong>的資料夾。<br>Check the summary before sharing. Upload to the folder for <strong id=dayEn>the session date</strong>.</p><a href="https://drive.google.com/drive/folders/141hCEsjKBWBgUNF5TxcUHq9OrpQCMmrz" target="_blank" rel="noopener noreferrer" class=push style="padding:12px;border-radius:9px" id=drive>開啟 Google Drive ↗</a></div>
 <footer><details id=sync><summary>影片校時（取得開錄時間後再填） · Video sync　<span id=count></span></summary>
 <p>請填原片實際開錄日期和時間，預填首筆時間僅供參考。每次重新錄影新增一段，停機時間可留空，預設至下一段開始。<br>Log first, sync later. Add one start per file. Optional stop times exclude gaps. Use the Mac’s local time.</p>
 <div id=segments></div><button id=add>＋ 新增影片 Add clip</button> <button class=primary id=recalc>重新計算 Recalculate</button><p id=report></p></details>
 <details id=tools><summary>換電腦或找回筆記 · Move or restore notes</summary>
-<p><b>想在另一台電腦繼續聽打？</b><br>先下載一個檔案，保存所有場次的聽打紀錄、自由筆記、聽打者姓名、標記和影片校時設定。請妥善保管這個檔案。<br>Save all sessions, including plain notes, names, tags and video timings in one backup file. Keep it somewhere safe.</p>
+<p><b>想在另一台電腦繼續聽打？</b><br>先下載一個檔案，保存所有場次的聽打紀錄、摘要、聽打者姓名、標記和影片校時設定。請妥善保管這個檔案。<br>Save all sessions, including summaries, names, tags and video timings in one backup file. Keep it somewhere safe.</p>
 <button id=backup>下載所有場次的備份 · Download backup (JSON)</button>
 <p><b>已經有備份檔？</b><br>選擇之前下載的 JSON 檔，所有場次都會加到清單裡。原有筆記會保留，重複匯入會多一份。<br>Choose a saved JSON backup to add all its sessions. Existing notes stay intact. Importing twice creates duplicates.</p>
-<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><div class="bar bottom"><small>Conference Live Logger · v1.14</small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer">發現問題？用 WhatsApp 聯絡 Mavis<br><span>Found a bug? Message Mavis on WhatsApp ↗</span></a></div></footer>
+<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><div class="bar bottom"><small>Conference Live Logger · v1.15</small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer">發現問題？用 WhatsApp 聯絡 Mavis<br><span>Found a bug? Message Mavis on WhatsApp ↗</span></a></div></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
@@ -69,7 +72,7 @@ let db=[fresh(1)],blocked=false
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{blocked=true}
 let s=db.at(-1),plainMode=false
 try{plainMode=sessionStorage.getItem(key+'.mode')==='plain';s=db[Number(sessionStorage.getItem(key+'.index')??-1)]||s}catch{}
-function displayMode(){
+function displayMode(){quoteStatus();
 $('timed').hidden=$('sync').hidden=plainMode;$('plain').hidden=!plainMode
 $('showLive').setAttribute('aria-pressed',String(!plainMode));$('showPlain').setAttribute('aria-pressed',String(plainMode))
 try{sessionStorage.setItem(key+'.mode',plainMode?'plain':'live');sessionStorage.setItem(key+'.index',db.indexOf(s))}catch{}
@@ -77,14 +80,19 @@ try{sessionStorage.setItem(key+'.mode',plainMode?'plain':'live');sessionStorage.
 $('showLive').onclick=()=>{plainMode=false;displayMode();document.querySelectorAll('#notes textarea').forEach(size)}
 $('showPlain').onclick=()=>{plainMode=true;displayMode();$('memo').focus()}
 $('memo').oninput=()=>{s.memo=$('memo').value;save()}
-$('txt').onclick=()=>download(s.name+'_Notes.txt',s.memo,'text/plain;charset=utf-8')
+$('txt').onclick=()=>download(s.name+'_Summary.txt',s.memo,'text/plain;charset=utf-8')
 
 function hint(){
 let m=/^(\d\d)(\d\d)_/.exec(s.name),d=m&&new Date(2000,+m[1]-1,+m[2]),ok=m&&d.getMonth()+1===+m[1]&&d.getDate()===+m[2]
 $('dayHint').textContent=ok?' '+m[1]+' 月 '+m[2]+' 日 ':'場次當天'
 $('dayEn').textContent=ok?d.toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'the session date'
 }
-function save(){try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').textContent='✓ 已存本機 Saved'}catch{$('status').textContent='⚠ 未存 Unsaved';$('alert').textContent='無法儲存，請立即到頁底「換電腦或找回筆記」下載備份 · Storage unavailable, back up now'}$('saveMemo').textContent=$('status').textContent;$('txt').disabled=!s.memo}
+function quoteStatus(){
+const n=s.rows.filter(r=>r.g===2&&r.v.trim()&&r.t).length
+$('quotes').textContent='❝ 金句 Quotes · '+n
+$('quoteTip').textContent=n?'':(plainMode?'本場尚未標記金句。剪輯組需要原話和時間，請先回聽打頁確認。 No quotes tagged yet. Check Live notes for timestamped quotes.':'先記金句，場後再寫摘要。 Capture quotes first. Summarise later.')
+}
+function save(){quoteStatus();try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').textContent='✓ 已存本機 Saved'}catch{$('status').textContent='⚠ 未存 Unsaved';$('alert').textContent='無法儲存，請立即到頁底「換電腦或找回筆記」下載備份 · Storage unavailable, back up now'}$('saveMemo').textContent=$('status').textContent;$('txt').disabled=!s.memo}
 function tick(){
 let now=local(),clip=offset(now).join(' ').trim()
 $('clock').textContent=now.slice(11)
@@ -150,7 +158,7 @@ $('recover').textContent=item?'復原刪除 Undo deletion · '+item.session.name
 }
 $('deleteSession').onclick=()=>{
 const i=db.indexOf(s),n=s.rows.filter(r=>r.v.trim()).length,c=s.clips.length
-if(i<0||!confirm('確定要刪除場次「'+s.name+'」嗎？\n將移除本場全部 '+n+' 筆聽打紀錄、自由筆記和 '+c+' 組影片校時設定。其他場次不受影響。\n\nDelete this session, including '+n+' entries, plain notes and '+c+' video sync settings?'))return
+if(i<0||!confirm('確定要刪除場次「'+s.name+'」嗎？\n將移除本場全部 '+n+' 筆聽打紀錄、摘要和 '+c+' 組影片校時設定。其他場次不受影響。\n\nDelete this session, including '+n+' entries, summaries and '+c+' video sync settings?'))return
 const item={session:s,i}
 deleted.push(item);db.splice(i,1)
 if(!db.length){item.placeholder=fresh(1);db.push(item.placeholder)}
@@ -203,7 +211,7 @@ if(!v||v===prefix)v=fresh(db.indexOf(s)+1).name
 else if(prefix&&!/^\d{4}_/.test(v))v=prefix+v
 s.name=titleInput.value=v;hint();$('sessions').selectedOptions[0].textContent=v;save()}
 titleInput.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();$('writer').focus()}}
-$('newSession').onclick=()=>{s=fresh(db.length+1);db.push(s);openSession();selectName()}
+$('newSession').onclick=()=>{plainMode=false;s=fresh(db.length+1);db.push(s);openSession();selectName()}
 $('filter').onchange=()=>draw()
 function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 $('backup').onclick=()=>download('Logger-'+local().replaceAll(':','-')+'.json',JSON.stringify(db),'application/json')
@@ -243,10 +251,10 @@ function makeWorkbook(){
  }
  const files={'_rels/.rels':links([['officeDocument','xl/workbook.xml']]),
  'xl/_rels/workbook.xml.rels':links([['worksheet','worksheets/sheet1.xml'],['worksheet','worksheets/sheet2.xml'],['styles','styles.xml']]),
- 'xl/workbook.xml':'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="聽打 Timestamps" sheetId="1" r:id="rId1"/><sheet name="自由筆記 Notes" sheetId="2" r:id="rId2"/></sheets></workbook>',
+ 'xl/workbook.xml':'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="聽打 Timestamps" sheetId="1" r:id="rId1"/><sheet name="摘要 Summary" sheetId="2" r:id="rId2"/></sheets></workbook>',
  'xl/styles.xml':'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF164E45"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="1" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
  'xl/worksheets/sheet1.xml':sheet(logRows(),[28,24,22,18,72,24,24]),
- 'xl/worksheets/sheet2.xml':sheet([['自由筆記 Notes · '+s.name],[s.memo||'']],[105])}
+ 'xl/worksheets/sheet2.xml':sheet([['摘要 Summary · '+s.name],[s.memo||'']],[105])}
  files['[Content_Types].xml']='<Types xmlns="'+base+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+['workbook','styles','worksheets/sheet1','worksheets/sheet2'].map((path,i)=>'<Override PartName="/xl/'+path+'.xml" ContentType="'+mime+(['sheet.main','styles'][i]||'worksheet')+'+xml"/>').join('')+'</Types>'
  return packWorkbook(files)
 }
