@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conference Live Logger</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f5f5ef;color:#183e39;font:15px system-ui}header{background:#123c38;color:white;padding:20px 4%;display:flex;align-items:center;gap:16px}b{font-size:19px}strong{color:#cdf58f}main{max-width:1180px;margin:32px auto;padding:0 24px}button,input,select{font:inherit;border:1px solid #d6dfd8;border-radius:8px;background:white;color:inherit;padding:9px}button,select{cursor:pointer;font-size:14px}button:hover{border-color:#258a72}.primary{background:#164e45;color:white}.bar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:14px 0}.push{margin-left:auto}time,.mono{font:16px ui-monospace,monospace}time{font-size:24px}small,p,summary{font-size:13px;color:#54716a;line-height:1.7}summary{cursor:pointer;font-weight:600}details{padding:13px 18px;background:#e4eee6;border-radius:10px;margin-bottom:24px}section{border-radius:12px;background:white;overflow:hidden;box-shadow:0 2px 12px #19332c0b}.row{display:grid;grid-template-columns:100px 150px 1fr 134px;align-items:start;gap:10px;padding:14px;border-bottom:1px solid #e8ede9}.head{background:#dfe6de;font-size:13px}.row:focus-within{background:#f7fcec;box-shadow:inset 4px 0 #84ac43}textarea{font:17px/1.6 system-ui;resize:none;width:100%;border:0;background:none;outline:none;overflow:hidden;color:#152e2c;padding:5px}.mono{padding-top:9px;font-size:14px;overflow-wrap:anywhere}#status{font-size:13px}#titleField{font-weight:bold;font-size:19px;flex:1}#sessions{max-width:210px}#alert{color:#982f19;background:#ffe6ce;position:sticky;top:0}#alert:empty{display:none}footer{padding:20px 0} @media(max-width:760px){.row{grid-template-columns:90px 1fr 120px}.row textarea{grid-row:2;grid-column:1/-1}.head{display:none}header{flex-wrap:wrap}}
+header{position:sticky;top:0;z-index:2;flex-wrap:wrap}textarea{scroll-margin:120px}.preview .mono{color:#387a69;font-style:italic}.preview .mono:first-child:after{content:" 即時";font:11px system-ui}#alert{top:80px}</style>
+<header><b><strong>◉</strong> Conference Live Logger</b><span class=push id=status></span><span>現在 Now <time id=clock></time></span><strong id=live></strong></header>
+<main><div id=alert></div>
+<div class=bar><select id=sessions aria-label="Sessions"></select><input id=titleField aria-label="Session title"><button id=newSession>＋ 新場次 Session</button><button class=primary id=csv>匯出 Export CSV</button></div>
+<details open><summary>影片校時 · Video sync　<span id=count></span></summary>
+<p>請填原片實際開錄日期和時間，預填首筆時間僅供參考。每次重新錄影新增一段，停機時間可留空，預設至下一段開始。<br>Log first, sync later. Add one start per file. Optional stop times exclude gaps. Use the Mac’s local time.</p>
+<div id=segments></div><button id=add>＋ 新增影片 Add clip</button> <button class=primary id=recalc>重新計算 Recalculate</button><p id=report></p></details>
+<div class=bar><b>現場筆記 Live notes · 1.4</b><label>聽打者 Logger <input id=writer size=14 placeholder="姓名 Name"></label><button id=clean>清除空白列 Clear blank rows</button><button id=undo hidden>復原 Undo</button><select class=push id=filter></select></div>
+<section><div class="row head"><span>首字 Start</span><span>原片 Clip / Offset</span><span>聽打 Notes</span><span>標記 Tag</span></div><div id=notes></div></section>
+<p>Enter 下一段 Next　·　Shift + Enter 換行 New line　·　空白列即時預覽，首字鎖定時間 Live until first input</p>
+<footer class=bar><button id=backup>備份全部 Backup JSON</button><button id=restore>匯入副本 Restore copy</button><input hidden type=file accept=".json" id=file><small>僅存本機 Local only · 每場結束請備份 Back up after each session</small></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
+function el(tag,parent,txt){let x=document.createElement(tag);parent.append(x);if(txt!=null)x.textContent=txt;return x}
+const pad=n=>String(n).padStart(2,'0'),hms=n=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(pad).join(':'),local=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':')
+try{$('writer').value=localStorage.getItem(key+'.writer')||''}catch{}
+$('writer').oninput=()=>{try{localStorage.setItem(key+'.writer',$('writer').value)}catch{}}
+function blank(){return {t:'',v:'',g:0}}
+function fresh(n){return {name:local().slice(0,10)+' · Session '+n,clips:[],rows:[blank()]}}
+let db=[fresh(1)],blocked=false
+try{db=JSON.parse(localStorage.getItem(key))||db}catch{blocked=true}
+let s=db.at(-1)
+function save(){try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').textContent='✓ 已存本機 Saved'}catch{$('status').textContent='⚠ 未存 Unsaved';$('alert').textContent='無法儲存，請立即備份 JSON · Storage unavailable, back up now'}}
+function tick(){
+let now=local(),clip=offset(now).join(' ').trim()
+$('clock').textContent=now.slice(11)
+$('live').textContent=clip?'影片 Live · '+clip:''
+let x=document.querySelector('#notes .row:last-child')
+if(x&&!x.data.t&&!x.data.v){x.classList.add('preview');x.children[0].textContent=now.slice(11);x.children[1].textContent=clip||'—'}
+}
+setInterval(tick,250);window.addEventListener('focus',tick);document.addEventListener('visibilitychange',tick)
+function offset(t){if(!t)return ['',''];let a=s.clips.filter(c=>c.start&&Date.parse(c.start)<=Date.parse(t)).sort((a,b)=>Date.parse(b.start)-Date.parse(a.start)),c=a[0]
+if(!c||c.end&&Date.parse(t)>=Date.parse(c.end))return ['','']
+if(a[1]&&Date.parse(a[1].start)===Date.parse(c.start))return ['⚠ 重複 Duplicate','']
+return [c.name||'Clip',hms((Date.parse(t)-Date.parse(c.start))/1000)]}
+function stats(){
+let rows=s.rows.filter(r=>r.v.trim()),miss=rows.filter(r=>!offset(r.t)[1])
+$('report').textContent='筆記 Notes '+(rows[0]?.t.replace('T',' ')||'—')+' → '+(rows.at(-1)?.t.replace('T',' ')||'—')+' ｜ 已對應 Matched '+(rows.length-miss.length)+' / '+rows.length+(miss.length?' ｜ 未對應 Unmatched '+miss.length+'，請核對開錄日期、時間及停機區間。':'')
+}
+$('recalc').onclick=()=>{refresh();tick();$('report').textContent='已重算 Updated '+local().slice(11)+' ｜ '+$('report').textContent}
+function refresh(){save();stats();document.querySelectorAll('#notes .row').forEach(x=>x.children[1].textContent=offset(x.data.t).join(' ').trim()||'—')}
+function clips(){
+$('segments').replaceChildren();$('count').textContent=s.clips.length+' clips'
+s.clips.forEach((c,i)=>{let x=el('div',$('segments'));x.className='bar'
+for(let k of ['name','start','end']){let l=el('label',x,({name:'檔案 File ',start:'開始 In ',end:'停止 Out '})[k]),a=el('input',l);if(k!='name'){a.type='datetime-local';a.step=1}else a.size=10;a.value=c[k];a.onchange=a.oninput=()=>{c[k]=a.value;refresh();check()}}
+let del=el('button',x,'移除 Remove');del.onclick=()=>{if(confirm('移除此校時設定？ Remove sync?')){s.clips.splice(i,1);clips();refresh()}}
+let warn=el('small',x);function check(){warn.textContent=c.end&&Date.parse(c.end)<=Date.parse(c.start)?'⚠ 停止時間須晚於開始 Check end time':''}check()
+})}
+$('add').onclick=()=>{s.clips.push({name:'Clip '+(s.clips.length+1),start:s.rows.find(r=>r.t)?.t||local(),end:''});clips();refresh()}
+function options(x,list){list.forEach(t=>el('option',x,t))}
+options($('filter'),['全部 All',...tags.slice(1)])
+function size(a){a.style.height='auto';a.style.height=a.scrollHeight+3+'px'}
+function draw(focus,append=false){
+if(!append)
+$('notes').replaceChildren()
+s.rows.forEach((r,i)=>{
+if(append&&i!==focus)return;
+if($('filter').selectedIndex&&r.g!==$('filter').selectedIndex&&i<s.rows.length-1)return
+let x=el('div',$('notes'));x.className='row';x.data=r
+let t=el('span',x,r.t.slice(11)||'—');t.className='mono';t.title=r.t
+el('span',x,offset(r.t).join(' ').trim()||'—').className='mono'
+let a=el('textarea',x);a.rows=1;a.placeholder='開始輸入… Start typing';a.value=r.v;size(a)
+let g=el('select',x);options(g,tags);g.selectedIndex=r.g;g.onchange=()=>{r.g=g.selectedIndex;save()}
+let by=el('button',x,r.v?(r.writer||'補姓名 Add name'):'')
+by.style.cssText='grid-column:1/3;text-align:left;border:none;background:none;color:#54716a;padding:0;overflow-wrap:anywhere;font-size:12px'
+by.hidden=!r.v
+by.onclick=()=>{let v=prompt('此筆聽打者 Logger for this entry',r.writer||$('writer').value);if(v!==null){r.writer=v.trim();by.textContent=r.writer||'補姓名 Add name';save()}}
+function stamp(){if(!r.t){r.writer=$('writer').value.trim();by.textContent=r.writer||'補姓名 Add name';x.classList.remove('preview');r.t=local();t.textContent=r.t.slice(11);t.title=r.t;x.children[1].textContent=offset(r.t).join(' ').trim()||'—'}}
+a.onfocus=()=>{if(!r.v.trim()&&r.t){r.t="";t.title="";t.textContent=x.children[1].textContent="—";save()}}
+a.oncompositionstart=stamp
+a.oninput=()=>{if(a.value)stamp();if(!a.value&&i===s.rows.length-1){r.t="";t.textContent=x.children[1].textContent="—"}r.v=a.value;by.hidden=!r.v;stats();size(a);save()}
+a.onkeydown=e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229)return;e.preventDefault();if(!r.v.trim())return
+let more=i===s.rows.length-1&&!$('filter').selectedIndex;if(i===s.rows.length-1)s.rows.push(blank());$('filter').selectedIndex=0;save();draw(i+1,more);tick()}
+if(i===focus){a.focus();a.setSelectionRange(a.value.length,a.value.length);a.scrollIntoView({block:'nearest'})}
+})}
+let removed=null
+$('clean').onclick=()=>{
+let keep=s.rows.filter(r=>r.v.trim()),empty=s.rows.filter(r=>!r.v.trim()),last=s.rows.at(-1)
+let spare=!last.v&&!last.t&&!last.g?last:null,n=empty.length-Number(!!spare)
+if(!n){window.alert('沒有多餘空白列 No extra blank rows');return}
+if(!confirm('清除本場次（含篩選隱藏）的 '+n+' 個空白列，含 '+empty.filter(r=>r.g).length+' 個標記？保留所有文字。\nClear blank rows across all tags in this session?'))return
+removed={session:s,items:s.rows.map((r,i)=>({r,i})).filter(o=>o.r!==spare&&!o.r.v.trim())}
+s.rows=[...keep,spare||blank()];openSession();$('undo').hidden=false
+}
+$('undo').onclick=()=>{if(removed&&removed.session===s){for(let {r,i} of removed.items)s.rows.splice(i,0,r);removed=null;openSession()}}
+function openSession(){$('undo').hidden=!removed||removed.session!==s;let x=$('sessions');x.replaceChildren();options(x,db.map(z=>z.name));x.selectedIndex=db.indexOf(s);$('titleField').value=s.name;$('filter').selectedIndex=0;clips();stats();draw(s.rows.length-1);save()}
+$('sessions').onchange=e=>{s=db[e.target.selectedIndex];openSession()}
+$('titleField').oninput=e=>{s.name=e.target.value;$('sessions').selectedOptions[0].textContent=s.name;save()}
+$('newSession').onclick=()=>{s=fresh(db.length+1);db.push(s);openSession();$('titleField').select()}
+$('filter').onchange=()=>draw()
+function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+$('backup').onclick=()=>download('Logger-'+local().replaceAll(':','-')+'.json',JSON.stringify(db),'application/json')
+$('csv').onclick=()=>{let rows=[['場次 Session','現場 Local','影片 File','時間 Offset','聽打 Notes','標記 Tag','聽打者 Logger'],...s.rows.filter(r=>r.v.trim()).map(r=>[s.name,r.t.replace('T',' '),...offset(r.t),r.v,tags[r.g],r.writer||""])]
+download(s.name+'.csv','\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.length||!d.every(z=>typeof z.name==='string'&&Array.isArray(z.rows)&&z.rows.length&&z.rows.every(r=>typeof r.t==='string'&&typeof r.v==='string'&&tags[r.g])&&Array.isArray(z.clips)&&z.clips.every(c=>[c.name,c.start,c.end].every(v=>typeof v==='string'))))throw Error();db=db.concat(d);s=db.at(-1);openSession()}catch{window.alert('無效備份 Invalid backup')}e.target.value=''}
+window.onresize=()=>document.querySelectorAll('textarea').forEach(size)
+openSession();tick()
+</script></html>
