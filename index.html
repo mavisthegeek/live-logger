@@ -6,13 +6,14 @@ header{position:sticky;top:0;z-index:2;flex-wrap:wrap}textarea{scroll-margin:120
 <main><div id=alert></div>
 <div class=bar><select id=sessions aria-label="Sessions"></select><input id=titleField aria-label="Session title"><button id=newSession>＋ 新場次 Session</button><button class=primary id=csv>下載本場筆記 Download CSV</button></div>
 <p>筆記只存在這個瀏覽器。每場結束後，請下載本場 CSV 檔交給剪輯組。<br>Notes stay in this browser. After each session, download the CSV for your video editor.</p>
-<details open><summary>影片校時 · Video sync　<span id=count></span></summary>
-<p>請填原片實際開錄日期和時間，預填首筆時間僅供參考。每次重新錄影新增一段，停機時間可留空，預設至下一段開始。<br>Log first, sync later. Add one start per file. Optional stop times exclude gaps. Use the Mac’s local time.</p>
-<div id=segments></div><button id=add>＋ 新增影片 Add clip</button> <button class=primary id=recalc>重新計算 Recalculate</button><p id=report></p></details>
-<div class=bar><b>現場筆記 Live notes · 1.5</b><label>聽打者 Logger <input id=writer size=14 placeholder="姓名 Name"></label><button id=clean>清除空白列 Clear blank rows</button><button id=undo hidden>復原 Undo</button><select class=push id=filter></select></div>
+
+<div class=bar><b>現場筆記 Live notes · 1.6</b><label>聽打者 Logger <input id=writer size=14 placeholder="姓名 Name"></label><button id=clean>清除空白列 Clear blank rows</button><button id=undo hidden>復原 Undo</button><select class=push id=filter></select></div>
 <section><div class="row head"><span>首字 Start</span><span>原片 Clip / Offset</span><span>聽打 Notes</span><span>標記 Tag</span></div><div id=notes></div></section>
 <p>Enter 下一段 Next　·　Shift + Enter 換行 New line　·　空白列即時預覽，首字鎖定時間 Live until first input</p>
-<footer><details id=tools><summary>換電腦或找回筆記 · Move or restore notes</summary>
+<footer><details id=sync><summary>影片校時（取得開錄時間後再填） · Video sync　<span id=count></span></summary>
+<p>請填原片實際開錄日期和時間，預填首筆時間僅供參考。每次重新錄影新增一段，停機時間可留空，預設至下一段開始。<br>Log first, sync later. Add one start per file. Optional stop times exclude gaps. Use the Mac’s local time.</p>
+<div id=segments></div><button id=add>＋ 新增影片 Add clip</button> <button class=primary id=recalc>重新計算 Recalculate</button><p id=report></p></details>
+<details id=tools><summary>換電腦或找回筆記 · Move or restore notes</summary>
 <p><b>想在另一台電腦繼續聽打？</b><br>先下載一個檔案，保存所有場次的筆記、聽打者姓名、標記和影片校時設定。請妥善保管這個檔案。<br>Save all sessions, names, tags and video timings in one backup file. Keep it somewhere safe.</p>
 <button id=backup>下載所有場次的備份 · Download backup (JSON)</button>
 <p><b>已經有備份檔？</b><br>選擇之前下載的 JSON 檔，所有場次都會加到清單裡。原有筆記會保留，重複匯入會多一份。<br>Choose a saved JSON backup to add all its sessions. Existing notes stay intact. Importing twice creates duplicates.</p>
