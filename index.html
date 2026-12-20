@@ -113,25 +113,33 @@ header{display:flex;align-items:center;gap:12px}#status{font-size:13px;color:#d2
 .support{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.support small{display:block;color:#54716a;font-size:13px;line-height:1.7}
 @media(max-width:760px){header{display:grid;grid-template-columns:1fr auto;gap:2px 6px}#now{grid-column:2;grid-row:1/3;display:grid;justify-items:end;gap:2px}#today{font-size:12px}#clock{font-size:18px}#status{grid-column:1;grid-row:2;font-size:12px}#live{grid-row:3;grid-column:1/-1;max-width:100%}#privacy p,#privacy small{font-size:13px;line-height:1.45}.support{justify-content:center;gap:6px;margin:0}.bar.bottom{justify-content:center}#now{white-space:nowrap}}
 @media(max-width:380px){header b{font-size:12px}#today{font-size:11px}}
+#privacy{background:#edf4ff;color:#164b90}#privacy p{color:#364e6b}
+#outline{display:block;margin:0 0 12px auto;background:#dceaff;border:1px solid #a5c7fa;color:#154995;font-weight:600;padding:10px 16px}
+#outline:hover{background:#c9dfff}
+#recovery:not([hidden]){display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;background:#f3f4f6;border:1px solid #d9dde2;border-radius:10px;margin:14px 0;padding:10px 14px;font-size:14px;color:#414954}
+#recovery>div{min-width:0;overflow-wrap:anywhere}#recovery small,#quoteTip,#saveMemo,#cleanMsg,.under small,.support small{color:#58616c}
+#recover,#undo{color:#343e49;border:1px solid #b9c0c9;background:#fff;margin:0;font-weight:600}
+#recover:hover,#undo:hover{background:#e6e9ed}
+@media(max-width:760px){#outline{width:100%;font-size:15px;min-height:46px}#questions{margin-bottom:10px}#recover{width:100%}}
 </style>
 <header><b><strong>◉</strong> Conference Live Logger</b><span id=status></span><strong id=live></strong><div id=now><span id=today></span><time id=clock></time></div></header>
 <main><div id=alert></div>
 <aside id=privacy><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-4-11 3 3 5-5"/></svg><div><b>同一網址，各自記錄 · Same link, separate notes</b>
-<p>筆記只在這個瀏覽器自動暫存，下載後才有檔案。<br>Notes stay in this browser. Download a copy to keep a file.</p><small>共用電腦時，使用同一個瀏覽器設定檔的人也能看見筆記。<br>Anyone using the same browser profile can see these notes.</small></p></div></aside>
+<p>筆記只在這個瀏覽器自動暫存，下載後才有檔案。<br>Notes stay in this browser. Download a copy to keep a file.</p></div></aside>
 <details id=guide><summary>第一次使用？看 3 步驟 · Quick start</summary>
 <ol><li>第一次使用？直接在日期後輸入場次名稱（例：1220_開幕），再填寫姓名。下一場按「＋ 新場次」。<small>Enter a session name after the date, e.g. 1220_Opening, and add your name. Choose New session for the next talk.</small></li>
 <li>開始打字就會記下時間。按 Enter 或「下一段」分開記錄每句金句，再選「❝ 金句」。多人分享時可加上講者姓名。<small>The first keystroke sets the time. Press Enter or tap Next for each new quote and tag it Quote. Add names if several people speak.</small></li>
 <li>場後寫摘要，再下載 Excel 留底。交給剪輯組時，下載 CSV，開啟 Google Drive 後自行上傳。<small>Write your summary and download Excel for your records. For the editor, download the CSV and upload it to Google Drive.</small></li></ol></details>
 <article id=workspace aria-label="場次記錄 Session workspace"><div class="bar sessionbar"><label>選擇場次 · My sessions<select id=sessions></select></label><button id=newSession>＋ 新場次 New session</button><label class=rename>場次名稱 Session name · MMDD_Session Name<input id=titleField placeholder="例：1220_開幕典禮"></label><label>聽打者姓名 Logger name<input id=writer size=16 placeholder="姓名 Name"></label></div>
-<button hidden id=recover></button>
+<div id=recovery hidden><div role=status><div id=deletedLabel></div><small>重新整理前可復原 · Undo before refreshing</small></div><button id=recover>復原 Undo</button></div>
 <div id=modes role=group aria-label="筆記模式 Note mode"><button id=showLive aria-pressed=true aria-controls=timed>現場聽打 Live notes</button><button id=showPlain aria-pressed=false aria-controls=plain>場後摘要 Summary</button></div>
 <div class="bar quoteLine"><strong id=quotes style="color:#185547"></strong><small id=quoteTip></small></div>
 <div id=timed><div class=bar id=filterbar><label>篩選 Filter <select id=filter></select></label></div><section><div class="row head"><span>時間 Time</span><span>影片時間 Clip time</span><span>聽打 Notes</span><span>標記 Tag</span></div><div id=notes></div></section>
 <div class="bar under"><small>Enter 下一段 Next　·　Shift + Enter 換行 New line</small><button id=undo hidden>復原 Undo</button><button id=clean class=danger>清除空白列 Clear blank rows</button></div><div id=cleanPanel hidden role=status style="padding:12px;background:white;border-radius:10px;margin-bottom:12px"><span id=cleanMsg></span><div class=bar id=cleanActions><button id=noClean>取消 Cancel</button><button class=danger id=yesClean>確定清除 Confirm</button></div></div>
 </div>
 <div id=plain hidden>
-<div class="bar memoHead"><b>摘要 Summary · 5W1H</b><button class=push id=outline>插入提綱 Insert outline</button></div>
-<div id=questions><div><b>Who</b> 誰參與或分享？</div><div><b>What</b> 發生了什麼事？</div><div><b>When</b> 什麼時候？</div><div><b>Where</b> 在哪裡？</div><div><b>Why</b> 為什麼要做？</div><div><b>How</b> 如何進行？</div></div><textarea id=memo aria-label="摘要 Summary" placeholder="寫下本場重點，或插入 5W1H 提綱。&#10;Write freely or insert the 5W1H outline."></textarea>
+<div class="bar memoHead"><b>摘要 Summary · 5W1H</b></div>
+<div id=questions><div><b>Who</b> 誰參與或分享？</div><div><b>What</b> 發生了什麼事？</div><div><b>When</b> 什麼時候？</div><div><b>Where</b> 在哪裡？</div><div><b>Why</b> 為什麼要做？</div><div><b>How</b> 如何進行？</div></div><button id=outline>＋ 插入提綱 Insert outline</button><textarea id=memo aria-label="摘要 Summary" placeholder="寫下本場重點，或插入 5W1H 提綱。&#10;Write freely or insert the 5W1H outline."></textarea>
 <small id=saveMemo role=status></small></div>
 <div class="bar delivery">
 <div><b>下載本場紀錄 · Download</b><p>Excel 含聽打和摘要。交給剪輯組請選 CSV。<br>Excel includes both sheets. Choose CSV for the video editor.</p></div>
@@ -147,7 +155,7 @@ header{display:flex;align-items:center;gap:12px}#status{font-size:13px;color:#d2
 <p>要換電腦或手機？先下載一份備份檔，裡面有這個瀏覽器的所有場次。<br>Save all sessions in this browser to one file, including notes, summaries, names, tags and video timings.</p>
 <button id=backup>下載所有場次備份 · Back up all sessions (JSON)</button>
 <p>換裝置時，在新裝置選擇這份備份檔。原有場次會保留，重複匯入會多一份。<br>On your new device, select the backup file. Existing sessions stay intact. Importing twice creates duplicates.</p>
-<button id=restore>選擇備份檔還原 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><details id=manage><summary>刪除本場次 · Delete session</summary><p>刪除會一併移除本場的聽打、摘要及影片校時。<br>Deleting this session removes its live notes, summary and video timings.</p><button class=danger id=deleteSession>刪除本場次 Delete session</button></details></div><div class="bar bottom"><small>Conference Live Logger <span>v2.4</span></small><div class="push support"><small>發現問題？ Found a bug?</small><a href="https://wa.me/6597769617?text=found%20a%20bug%20on%20live%20logger%20" target="_blank" rel="noopener noreferrer" aria-label="用 WhatsApp 聯絡 Mavis · Contact Mavis on WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.1 8L3 21l1.4-5A9 9 0 1 1 21 11.5Z"/><path d="M7.5 11.5h2m1.5 0h2m1.5 0h2"/></svg><span class=contact>聯絡 Mavis<br>Contact Mavis on WhatsApp</span> <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div></footer>
+<button id=restore>選擇備份檔還原 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><details id=manage><summary>刪除本場次 · Delete session</summary><p>刪除會一併移除本場的聽打、摘要及影片校時。<br>Deleting this session removes its live notes, summary and video timings.</p><button class=danger id=deleteSession>刪除本場次 Delete session</button></details></div><div class="bar bottom"><small>Conference Live Logger <span>v2.5</span></small><div class="push support"><small>發現問題？ Found a bug?</small><a href="https://wa.me/6597769617?text=found%20a%20bug%20on%20live%20logger%20" target="_blank" rel="noopener noreferrer" aria-label="用 WhatsApp 聯絡 Mavis · Contact Mavis on WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.1 8L3 21l1.4-5A9 9 0 1 1 21 11.5Z"/><path d="M7.5 11.5h2m1.5 0h2m1.5 0h2"/></svg><span class=contact>聯絡 Mavis<br>Contact Mavis on WhatsApp</span> <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
@@ -261,8 +269,8 @@ let removed=null
 const deleted=[]
 function showRecovery(){
 const item=deleted.at(-1)
-$('recover').hidden=!item
-$('recover').textContent=item?'復原刪除 Undo deletion · '+item.session.name+'（重新整理前 Before reload）':''
+$('recovery').hidden=!item
+$('deletedLabel').textContent=item?'已刪除 Deleted · '+item.session.name:''
 }
 $('deleteSession').onclick=()=>{
 const i=db.indexOf(s),n=s.rows.filter(r=>r.v.trim()).length,c=s.clips.length
