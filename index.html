@@ -44,9 +44,10 @@ section{background:transparent;overflow:visible}#notes{display:grid;gap:10px;gri
 <div class="bar delivery"><p>先下載 CSV，再開啟 Google Drive，選擇<strong id=dayHint>場次當天</strong>的資料夾並上傳剛下載的檔案。<br>Download the CSV, then open Google Drive and upload the file to the folder for <strong id=dayEn>the session date</strong>.</p><div class="actions"><button class=primary id=csv>1 · 下載本場筆記 Download CSV</button><a href="https://drive.google.com/drive/folders/141hCEsjKBWBgUNF5TxcUHq9OrpQCMmrz" target="_blank" rel="noopener noreferrer" id=drive>2 · 開啟 Google Drive ↗</a></div></div>
 </div>
 <div id=plain hidden>
-<p>每個場次各有一頁。按 Enter 換行，不記時間。筆記會自動存在這個瀏覽器，不會放進聽打 CSV。<br>One page per session. Notes save automatically in this browser without timestamps and stay out of the CSV.</p>
+<p>按 Enter 換行，不記時間。寫完記得下載保存。<br>Press Enter for a new line. No timestamps. Remember to download a copy when you finish.</p>
 <textarea id=memo aria-label="自由筆記 Notes" placeholder="在這裡寫下想法、重點或待辦事項…&#10;Jot down ideas, key points or follow-ups…"></textarea>
 <div class=bar><small id=saveMemo role=status></small><button class="primary push" id=txt>下載筆記 Download TXT</button></div></div>
+<div class="bar delivery"><p>想把兩份筆記存成一個檔案？Excel 會分成「聽打」和「自由筆記」兩張工作表。交給剪輯組的 CSV 只含聽打紀錄。<br>Excel includes two sheets, Timestamps and Notes. The CSV for the editor contains only the timestamped entries.</p><button id=xlsx class=push>下載兩張工作表 Download Excel (.xlsx)</button></div>
 <footer><details id=sync><summary>影片校時（取得開錄時間後再填） · Video sync　<span id=count></span></summary>
 <p>請填原片實際開錄日期和時間，預填首筆時間僅供參考。每次重新錄影新增一段，停機時間可留空，預設至下一段開始。<br>Log first, sync later. Add one start per file. Optional stop times exclude gaps. Use the Mac’s local time.</p>
 <div id=segments></div><button id=add>＋ 新增影片 Add clip</button> <button class=primary id=recalc>重新計算 Recalculate</button><p id=report></p></details>
@@ -54,7 +55,7 @@ section{background:transparent;overflow:visible}#notes{display:grid;gap:10px;gri
 <p><b>想在另一台電腦繼續聽打？</b><br>先下載一個檔案，保存所有場次的聽打紀錄、自由筆記、聽打者姓名、標記和影片校時設定。請妥善保管這個檔案。<br>Save all sessions, including plain notes, names, tags and video timings in one backup file. Keep it somewhere safe.</p>
 <button id=backup>下載所有場次的備份 · Download backup (JSON)</button>
 <p><b>已經有備份檔？</b><br>選擇之前下載的 JSON 檔，所有場次都會加到清單裡。原有筆記會保留，重複匯入會多一份。<br>Choose a saved JSON backup to add all its sessions. Existing notes stay intact. Importing twice creates duplicates.</p>
-<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><div class="bar bottom"><small>Conference Live Logger · v1.13</small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer">發現問題？用 WhatsApp 聯絡 Mavis<br><span>Found a bug? Message Mavis on WhatsApp ↗</span></a></div></footer>
+<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><div class="bar bottom"><small>Conference Live Logger · v1.14</small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer">發現問題？用 WhatsApp 聯絡 Mavis<br><span>Found a bug? Message Mavis on WhatsApp ↗</span></a></div></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
@@ -206,7 +207,52 @@ $('newSession').onclick=()=>{s=fresh(db.length+1);db.push(s);openSession();selec
 $('filter').onchange=()=>draw()
 function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 $('backup').onclick=()=>download('Logger-'+local().replaceAll(':','-')+'.json',JSON.stringify(db),'application/json')
-$('csv').onclick=()=>{let rows=[['場次 Session','現場 Local','影片 File','時間 Offset','聽打 Notes','標記 Tag','聽打者 Logger'],...s.rows.filter(r=>r.v.trim()).map(r=>[s.name,r.t.replace('T',' '),...offset(r.t),r.v,tags[r.g],r.writer||""])]
+function logRows(){return [['場次 Session','現場 Local','影片 File','時間 Offset','聽打 Notes','標記 Tag','聽打者 Logger'],...s.rows.filter(r=>r.v.trim()).map(r=>[s.name,r.t.replace('T',' '),...offset(r.t),r.v,tags[r.g],r.writer||""])]
+}
+// Store UTF-8 XML parts in a ZIP without compression. No network requests.
+function packWorkbook(parts){
+ const enc=new TextEncoder(), files=[],dir=[]
+ const word=n=>[n&255,(n>>>8)&255],long=n=>[...word(n),...word(n>>>16)]
+ let pos=0,ds=0
+ for(const [path,xml] of Object.entries(parts)){
+  const name=enc.encode(path),data=enc.encode(xml)
+  let crc=-1
+  for(const b of data){crc^=b;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+  const common=[...word(20),0,0,0,0,0,0,33,0,...long(~crc),...long(data.length),...long(data.length),...word(name.length),0,0]
+  const head=new Uint8Array([80,75,3,4,...common,...name])
+  const entry=new Uint8Array([80,75,1,2,20,0,...common,...Array(10).fill(0),...long(pos),...name])
+  files.push(head,data);dir.push(entry);ds+=entry.length;pos+=head.length+data.length
+ }
+ return new Blob([...files,...dir,new Uint8Array([80,75,5,6,0,0,0,0,...word(dir.length),...word(dir.length),...long(ds),...long(pos),0,0])])
+}
+function makeWorkbook(){
+ const base='http://schemas.openxmlformats.org/',rel=base+'officeDocument/2006/relationships',ns=base+'spreadsheetml/2006/main'
+ const mime='application/vnd.openxmlformats-officedocument.spreadsheetml.'
+ const links=items=>'<Relationships xmlns="'+base+'package/2006/relationships">'+items.map(([type,path],i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/'+type+'" Target="'+path+'"/>').join('')+'</Relationships>'
+ const safe=v=>String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/_x[\da-f]{4}_/gi,x=>'_x005F_'+x.slice(1)).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ function sheet(rows,widths){
+ let body='',n=0
+ for(const row of rows){
+ const chunks=row.map(v=>widths.length>1&&String(v).length<32000?[String(v)]:String(v).split('\n').flatMap(line=>line.match(/.{1,1600}/gsu)||['']))
+ for(let k=0;k<Math.max(...chunks.map(a=>a.length));k++){
+ const values=chunks.map(a=>a[k]||'')
+ const lines=Math.max(...values.map((v,j)=>v.split('\n').reduce((sum,line)=>sum+Math.max(1,Math.ceil(line.replace(/[^\x00-\x7f]/g,'aa').length/(widths[j]-3))),0)))
+ body+='<row r="'+(++n)+'" ht="'+Math.min(405,Math.max(27,lines*18+6))+'" customHeight="1">'+values.map((v,j)=>'<c r="'+String.fromCharCode(65+j)+n+'" t="inlineStr" s="'+(n===1?1:0)+'"><is><t xml:space="preserve">'+safe(v)+'</t></is></c>').join('')+'</row>'
+ }}
+ return '<worksheet xmlns="'+ns+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" state="frozen"/></sheetView></sheetViews><cols>'+widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+body+'</sheetData></worksheet>'
+ }
+ const files={'_rels/.rels':links([['officeDocument','xl/workbook.xml']]),
+ 'xl/_rels/workbook.xml.rels':links([['worksheet','worksheets/sheet1.xml'],['worksheet','worksheets/sheet2.xml'],['styles','styles.xml']]),
+ 'xl/workbook.xml':'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="聽打 Timestamps" sheetId="1" r:id="rId1"/><sheet name="自由筆記 Notes" sheetId="2" r:id="rId2"/></sheets></workbook>',
+ 'xl/styles.xml':'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF164E45"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="1" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+ 'xl/worksheets/sheet1.xml':sheet(logRows(),[28,24,22,18,72,24,24]),
+ 'xl/worksheets/sheet2.xml':sheet([['自由筆記 Notes · '+s.name],[s.memo||'']],[105])}
+ files['[Content_Types].xml']='<Types xmlns="'+base+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+['workbook','styles','worksheets/sheet1','worksheets/sheet2'].map((path,i)=>'<Override PartName="/xl/'+path+'.xml" ContentType="'+mime+(['sheet.main','styles'][i]||'worksheet')+'+xml"/>').join('')+'</Types>'
+ return packWorkbook(files)
+}
+$('xlsx').onclick=()=>download(s.name+'.xlsx',makeWorkbook(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+
+$('csv').onclick=()=>{let rows=logRows()
 download(s.name+'.csv','\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')}
 $('restore').onclick=()=>$('file').click()
 $('file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.length||!d.every(z=>typeof z.name==='string'&&Array.isArray(z.rows)&&z.rows.length&&z.rows.every(r=>typeof r.t==='string'&&typeof r.v==='string'&&tags[r.g])&&Array.isArray(z.clips)&&z.clips.every(c=>[c.name,c.start,c.end].every(v=>typeof v==='string'))))throw Error();db=db.concat(d);s=db.at(-1);openSession()}catch{window.alert('請選擇 Live Logger 的 JSON 備份檔。 Choose a Live Logger JSON backup.')}e.target.value=''}
