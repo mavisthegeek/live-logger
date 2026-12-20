@@ -1,12 +1,37 @@
 <!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conference Live Logger</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#f5f5ef;color:#183e39;font:15px system-ui}header{background:#123c38;color:white;padding:20px 4%;display:flex;align-items:center;gap:16px}b{font-size:19px}strong{color:#cdf58f}main{max-width:1180px;margin:32px auto;padding:0 24px}button,input,select{font:inherit;border:1px solid #d6dfd8;border-radius:8px;background:white;color:inherit;padding:9px}button,select{cursor:pointer;font-size:14px}button:hover{border-color:#258a72}.primary{background:#164e45;color:white}.bar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:14px 0}.push{margin-left:auto}time,.mono{font:16px ui-monospace,monospace}time{font-size:24px}small,p,summary{font-size:13px;color:#54716a;line-height:1.7}summary{cursor:pointer;font-weight:600}details{padding:13px 18px;background:#e4eee6;border-radius:10px;margin-bottom:24px}section{border-radius:12px;background:white;overflow:hidden;box-shadow:0 2px 12px #19332c0b}.row{display:grid;grid-template-columns:100px 150px 1fr 134px;align-items:start;gap:10px;padding:14px;border-bottom:1px solid #e8ede9}.head{background:#dfe6de;font-size:13px}.row:focus-within{background:#f7fcec;box-shadow:inset 4px 0 #84ac43}textarea{font:17px/1.6 system-ui;resize:none;width:100%;border:0;background:none;outline:none;overflow:hidden;color:#152e2c;padding:5px}.mono{padding-top:9px;font-size:14px;overflow-wrap:anywhere}#status{font-size:13px}#titleField{font-weight:bold;font-size:19px;flex:1}#sessions{max-width:210px}#alert{color:#982f19;background:#ffe6ce;position:sticky;top:0}#alert:empty{display:none}footer{padding:20px 0} @media(max-width:760px){.row{grid-template-columns:90px 1fr 120px}.row textarea{grid-row:2;grid-column:1/-1}.head{display:none}header{flex-wrap:wrap}}
-header{position:sticky;top:0;z-index:2;flex-wrap:wrap}textarea{scroll-margin:120px}.preview .mono{color:#387a69;font-style:italic}.preview .mono:first-child:after{content:" 即時";font:11px system-ui}#alert{top:80px}.sessionbar{align-items:end;gap:14px}.sessionbar label{display:grid;gap:6px;font-size:14px;font-weight:600}.rename{flex:1;min-width:min(290px,100%)}#titleField{width:100%;min-width:0;font-size:16px}#guide{background:white;border:1px solid #d6dfd8;margin-bottom:16px}#guide summary{font-size:15px;color:#164e45}#guide li{margin:10px 0;line-height:1.6}#guide small{display:block}#guide ol{padding-left:24px;margin-bottom:0}.delivery{padding:12px 16px;background:#edf2ef;border:1px solid #c9d9d1;border-radius:10px}.delivery p{margin:0}.bottom{border-top:1px solid #ccd9cf;padding-top:16px}.bottom a{border:1px solid #98b6a6;color:#155541;background:white;padding:8px 14px;text-decoration:none;border-radius:9px;font-size:14px}.bottom a:hover{background:#e4eee6}.bottom span{font-size:12px}#writer{font-size:16px}.sessionbar label{min-width:0}.sessionbar .rename{min-width:min(300px,100%)}@media(max-width:650px){.sessionbar .rename,.sessionbar label:last-child{width:100%;flex:auto}.bottom a,.delivery button{margin-left:0;width:100%}}.danger{color:#ab202b;border-color:#dc9399;background:#fff7f7}.danger:hover{background:#ffe5e6;border-color:#ab202b}#recover{margin:6px 0;color:#164e45}#deleteSession{margin-left:auto}</style>
+header{position:sticky;top:0;z-index:2;flex-wrap:wrap}textarea{scroll-margin:120px}.preview .mono{color:#387a69;font-style:italic}.preview .mono:first-child:after{content:" 即時";font:11px system-ui}#alert{top:80px}.sessionbar{align-items:end;gap:14px}.sessionbar label{display:grid;gap:6px;font-size:14px;font-weight:600}.rename{flex:1;min-width:min(290px,100%)}#titleField{width:100%;min-width:0;font-size:16px}#guide{background:white;border:1px solid #d6dfd8;margin-bottom:16px}#guide summary{font-size:15px;color:#164e45}#guide li{margin:10px 0;line-height:1.6}#guide small{display:block}#guide ol{padding-left:24px;margin-bottom:0}.delivery{padding:12px 16px;background:#edf2ef;border:1px solid #c9d9d1;border-radius:10px}.delivery p{margin:0}.bottom{border-top:1px solid #ccd9cf;padding-top:16px}.bottom a{border:1px solid #98b6a6;color:#155541;background:white;padding:8px 14px;text-decoration:none;border-radius:9px;font-size:14px}.bottom a:hover{background:#e4eee6}.bottom span{font-size:12px}#writer{font-size:16px}.sessionbar label{min-width:0}.sessionbar .rename{min-width:min(300px,100%)}@media(max-width:650px){.sessionbar .rename,.sessionbar label:last-child{width:100%;flex:auto}.bottom a,.delivery button{margin-left:0;width:100%}}.danger{color:#ab202b;border-color:#dc9399;background:#fff7f7}.danger:hover{background:#ffe5e6;border-color:#ab202b}#recover{margin:6px 0;color:#164e45}#deleteSession{margin-left:auto}
+.nextNote{display:none}
+@media(max-width:760px){
+main{padding:0 12px;margin:14px auto}header{padding:9px 12px;gap:4px 10px;display:grid;grid-template-columns:1fr auto}
+header b{font-size:15px}header>span:nth-child(3){font-size:0;grid-column:2;grid-row:1}time{font-size:19px}
+#status{grid-row:2;margin:0;font-size:12px}#live{font-size:12px;text-align:right;overflow-wrap:anywhere;max-width:40vw}#alert{top:68px;z-index:1}
+button,select,input,summary{min-height:44px;max-width:100%;min-width:0}select,input{font-size:16px}
+details{padding:6px 12px;margin-bottom:12px}summary{padding:10px 0}
+.sessionbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.sessionbar label{font-size:13px;gap:4px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.sessionbar .rename{grid-column:1/-1;min-width:0}#sessions,#writer{width:100%;max-width:none}
+#newSession,#deleteSession,#clean{font-size:13px;padding:8px}
+#filter{width:100%}.bar b{font-size:16px}#clean{font-size:12px;padding:5px}#clean{margin-left:auto}#recover{overflow-wrap:anywhere}
+section{background:transparent;overflow:visible}#notes{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px 12px;gap:4px 8px;background:white;border-radius:12px;border:1px solid #d6dfd8}
+.row .mono{grid-column:1;padding:0;align-self:center;font-size:13px}
+.row .mono:nth-child(2){grid-row:2;color:#54716a;font-size:12px}
+.row select{grid-column:2;grid-row:1/3;width:100%;padding:4px}
+.row textarea{grid-row:3;min-width:0;min-height:58px;padding:9px 0;border-top:1px solid #d6dfd8;border-radius:0;scroll-margin:84px 0}
+.row .author{grid-column:1!important;grid-row:4;text-align:left}
+.nextNote{display:block;grid-column:2;grid-row:4;background:#164e45;color:white;padding:5px;font-size:14px}
+#segments label{display:grid;width:100%;min-width:0;gap:4px}#segments input{width:100%}#sync button{margin-bottom:5px}
+.delivery button{width:100%}footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+@media(max-width:370px){header b{font-size:13px}.sessionbar label{font-size:12px}.row{padding:9px}.bar b{font-size:16px}}
+</style>
 <header><b><strong>◉</strong> Conference Live Logger</b><span class=push id=status></span><span>現在 Now <time id=clock></time></span><strong id=live></strong></header>
 <main><div id=alert></div>
 <details id=guide><summary>第一次使用？看 3 步驟 · Quick start</summary>
 <ol><li>在日期後填寫場次名稱，例如「1220_開幕典禮」。下一場按「＋ 新場次」。<small>Use MMDD_Session name, e.g. 1220_Opening. For the next one, choose ＋ New session.</small></li>
-<li>填寫聽打者姓名，開始打字。每段第一個字會記下時間。按 Enter 開新段，Shift + Enter 在同一段換行。<small>Enter your name and type. The first character sets the time. Enter starts a new entry. Shift + Enter adds a line.</small></li>
+<li>填寫聽打者姓名，開始打字。每段第一個字會記下時間。按 Enter 或手機上的「下一段」開新段，Shift + Enter 在同一段換行。<small>Enter your name and type. The first character sets the time. Press Enter or tap Next on mobile. Shift + Enter adds a line.</small></li>
 <li>結束後按「下載本場筆記」，把 CSV 交給剪輯組。若要對照影片，先到頁底「影片校時」填入實際開錄時間，再下載。<small>Download the session CSV for your editor. For video offsets, enter the recording start time under Video sync before downloading.</small></li></ol></details>
 <div class="bar sessionbar"><label>切換場次 Switch session<select id=sessions></select></label><button id=newSession>＋ 新場次 New session</button><label class=rename>場次名稱 Session name · MMDD_名稱<input id=titleField placeholder="例：1220_開幕典禮"></label><label>聽打者姓名 Logger name<input id=writer size=16 placeholder="姓名 Name"></label><button class=danger id=deleteSession>刪除本場次 Delete session</button></div>
 <button hidden id=recover></button>
@@ -21,7 +46,7 @@ header{position:sticky;top:0;z-index:2;flex-wrap:wrap}textarea{scroll-margin:120
 <p><b>想在另一台電腦繼續聽打？</b><br>先下載一個檔案，保存所有場次的筆記、聽打者姓名、標記和影片校時設定。請妥善保管這個檔案。<br>Save all sessions, names, tags and video timings in one backup file. Keep it somewhere safe.</p>
 <button id=backup>下載所有場次的備份 · Download backup (JSON)</button>
 <p><b>已經有備份檔？</b><br>選擇之前下載的 JSON 檔，所有場次都會加到清單裡。原有筆記會保留，重複匯入會多一份。<br>Choose a saved JSON backup to add all its sessions. Existing notes stay intact. Importing twice creates duplicates.</p>
-<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><div class="bar bottom"><small>Conference Live Logger · v1.9</small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer">發現問題？用 WhatsApp 聯絡 Mavis<br><span>Found a bug? Message Mavis on WhatsApp ↗</span></a></div></footer>
+<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><div class="bar bottom"><small>Conference Live Logger · v1.10</small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer">發現問題？用 WhatsApp 聯絡 Mavis<br><span>Found a bug? Message Mavis on WhatsApp ↗</span></a></div></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
@@ -64,7 +89,7 @@ $('add').onclick=()=>{s.clips.push({name:'Clip '+(s.clips.length+1),start:s.rows
 function options(x,list){list.forEach(t=>el('option',x,t))}
 options($('filter'),['全部 All',...tags.slice(1)])
 function size(a){a.style.height='auto';a.style.height=a.scrollHeight+3+'px'}
-function draw(focus,append=false){
+function draw(focus,append=false,forceFocus=false){
 if(!append)
 $('notes').replaceChildren()
 s.rows.forEach((r,i)=>{
@@ -76,6 +101,10 @@ el('span',x,offset(r.t).join(' ').trim()||'—').className='mono'
 let a=el('textarea',x);a.rows=1;a.placeholder='開始輸入… Start typing';a.value=r.v;size(a)
 let g=el('select',x);options(g,tags);g.selectedIndex=r.g;g.onchange=()=>{r.g=g.selectedIndex;save()}
 let by=el('button',x,r.v?(r.writer||'補姓名 Add name'):'')
+by.className='author'
+a.setAttribute('aria-label','筆記 Note '+(i+1));g.setAttribute('aria-label','標記 Tag '+(i+1))
+let next=el('button',x,'下一段 Next ↵');next.className='nextNote'
+next.onclick=()=>{if(!r.v.trim()){a.focus();return}advance()}
 by.style.cssText='grid-column:1/3;text-align:left;border:none;background:none;color:#54716a;padding:0;overflow-wrap:anywhere;font-size:12px'
 by.hidden=!r.v
 by.onclick=()=>{let v=prompt('此筆聽打者 Logger for this entry',r.writer||$('writer').value);if(v!==null){r.writer=v.trim();by.textContent=r.writer||'補姓名 Add name';save()}}
@@ -83,9 +112,9 @@ function stamp(){if(!r.t){r.writer=$('writer').value.trim();by.textContent=r.wri
 a.onfocus=()=>{if(!r.v.trim()&&r.t){r.t="";t.title="";t.textContent=x.children[1].textContent="—";save()}}
 a.oncompositionstart=stamp
 a.oninput=()=>{if(a.value)stamp();if(!a.value&&i===s.rows.length-1){r.t="";t.textContent=x.children[1].textContent="—"}r.v=a.value;by.hidden=!r.v;stats();size(a);save()}
-a.onkeydown=e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229)return;e.preventDefault();if(!r.v.trim())return
-let more=i===s.rows.length-1&&!$('filter').selectedIndex;if(i===s.rows.length-1)s.rows.push(blank());$('filter').selectedIndex=0;save();draw(i+1,more);tick()}
-if(i===focus){a.focus();a.setSelectionRange(a.value.length,a.value.length);a.scrollIntoView({block:'nearest'})}
+a.onkeydown=e=>{if(e.key!=='Enter'||e.shiftKey||e.isComposing||e.keyCode===229)return;e.preventDefault();if(!r.v.trim())return;advance()}
+function advance(){let more=i===s.rows.length-1&&!$('filter').selectedIndex;if(i===s.rows.length-1)s.rows.push(blank());$('filter').selectedIndex=0;save();draw(i+1,more,true);tick()}
+if(i===focus&&(append||!matchMedia('(max-width:760px)').matches||forceFocus)){a.focus();a.setSelectionRange(a.value.length,a.value.length);a.scrollIntoView({block:'nearest'})}
 })}
 let removed=null
 const deleted=[]
@@ -138,6 +167,10 @@ $('csv').onclick=()=>{let rows=[['場次 Session','現場 Local','影片 File','
 download(s.name+'.csv','\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')}
 $('restore').onclick=()=>$('file').click()
 $('file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.length||!d.every(z=>typeof z.name==='string'&&Array.isArray(z.rows)&&z.rows.length&&z.rows.every(r=>typeof r.t==='string'&&typeof r.v==='string'&&tags[r.g])&&Array.isArray(z.clips)&&z.clips.every(c=>[c.name,c.start,c.end].every(v=>typeof v==='string'))))throw Error();db=db.concat(d);s=db.at(-1);openSession()}catch{window.alert('請選擇 Live Logger 的 JSON 備份檔。 Choose a Live Logger JSON backup.')}e.target.value=''}
+window.visualViewport?.addEventListener('resize',()=>{
+let a=document.activeElement
+if(a?.tagName==='TEXTAREA'&&matchMedia('(max-width:760px)').matches&&a.getBoundingClientRect().height<visualViewport.height-100)a.scrollIntoView({block:'center'})
+})
 window.onresize=()=>document.querySelectorAll('textarea').forEach(size)
 openSession();tick()
 </script></html>
