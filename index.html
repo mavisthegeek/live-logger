@@ -4,14 +4,19 @@
 header{position:sticky;top:0;z-index:2;flex-wrap:wrap}textarea{scroll-margin:120px}.preview .mono{color:#387a69;font-style:italic}.preview .mono:first-child:after{content:" 即時";font:11px system-ui}#alert{top:80px}</style>
 <header><b><strong>◉</strong> Conference Live Logger</b><span class=push id=status></span><span>現在 Now <time id=clock></time></span><strong id=live></strong></header>
 <main><div id=alert></div>
-<div class=bar><select id=sessions aria-label="Sessions"></select><input id=titleField aria-label="Session title"><button id=newSession>＋ 新場次 Session</button><button class=primary id=csv>匯出 Export CSV</button></div>
+<div class=bar><select id=sessions aria-label="Sessions"></select><input id=titleField aria-label="Session title"><button id=newSession>＋ 新場次 Session</button><button class=primary id=csv>下載本場筆記 Download CSV</button></div>
+<p>筆記只存在這個瀏覽器。每場結束後，請下載本場 CSV 檔交給剪輯組。<br>Notes stay in this browser. After each session, download the CSV for your video editor.</p>
 <details open><summary>影片校時 · Video sync　<span id=count></span></summary>
 <p>請填原片實際開錄日期和時間，預填首筆時間僅供參考。每次重新錄影新增一段，停機時間可留空，預設至下一段開始。<br>Log first, sync later. Add one start per file. Optional stop times exclude gaps. Use the Mac’s local time.</p>
 <div id=segments></div><button id=add>＋ 新增影片 Add clip</button> <button class=primary id=recalc>重新計算 Recalculate</button><p id=report></p></details>
-<div class=bar><b>現場筆記 Live notes · 1.4</b><label>聽打者 Logger <input id=writer size=14 placeholder="姓名 Name"></label><button id=clean>清除空白列 Clear blank rows</button><button id=undo hidden>復原 Undo</button><select class=push id=filter></select></div>
+<div class=bar><b>現場筆記 Live notes · 1.5</b><label>聽打者 Logger <input id=writer size=14 placeholder="姓名 Name"></label><button id=clean>清除空白列 Clear blank rows</button><button id=undo hidden>復原 Undo</button><select class=push id=filter></select></div>
 <section><div class="row head"><span>首字 Start</span><span>原片 Clip / Offset</span><span>聽打 Notes</span><span>標記 Tag</span></div><div id=notes></div></section>
 <p>Enter 下一段 Next　·　Shift + Enter 換行 New line　·　空白列即時預覽，首字鎖定時間 Live until first input</p>
-<footer class=bar><button id=backup>備份全部 Backup JSON</button><button id=restore>匯入副本 Restore copy</button><input hidden type=file accept=".json" id=file><small>僅存本機 Local only · 每場結束請備份 Back up after each session</small></footer>
+<footer><details id=tools><summary>換電腦或找回筆記 · Move or restore notes</summary>
+<p><b>想在另一台電腦繼續聽打？</b><br>先下載一個檔案，保存所有場次的筆記、聽打者姓名、標記和影片校時設定。請妥善保管這個檔案。<br>Save all sessions, names, tags and video timings in one backup file. Keep it somewhere safe.</p>
+<button id=backup>下載所有場次的備份 · Download backup (JSON)</button>
+<p><b>已經有備份檔？</b><br>選擇之前下載的 JSON 檔，所有場次都會加到清單裡。原有筆記會保留，重複匯入會多一份。<br>Choose a saved JSON backup to add all its sessions. Existing notes stay intact. Importing twice creates duplicates.</p>
+<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
@@ -24,7 +29,7 @@ function fresh(n){return {name:local().slice(0,10)+' · Session '+n,clips:[],row
 let db=[fresh(1)],blocked=false
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{blocked=true}
 let s=db.at(-1)
-function save(){try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').textContent='✓ 已存本機 Saved'}catch{$('status').textContent='⚠ 未存 Unsaved';$('alert').textContent='無法儲存，請立即備份 JSON · Storage unavailable, back up now'}}
+function save(){try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').textContent='✓ 已存本機 Saved'}catch{$('status').textContent='⚠ 未存 Unsaved';$('alert').textContent='無法儲存，請立即到頁底「換電腦或找回筆記」下載備份 · Storage unavailable, back up now'}}
 function tick(){
 let now=local(),clip=offset(now).join(' ').trim()
 $('clock').textContent=now.slice(11)
@@ -97,7 +102,7 @@ $('backup').onclick=()=>download('Logger-'+local().replaceAll(':','-')+'.json',J
 $('csv').onclick=()=>{let rows=[['場次 Session','現場 Local','影片 File','時間 Offset','聽打 Notes','標記 Tag','聽打者 Logger'],...s.rows.filter(r=>r.v.trim()).map(r=>[s.name,r.t.replace('T',' '),...offset(r.t),r.v,tags[r.g],r.writer||""])]
 download(s.name+'.csv','\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')}
 $('restore').onclick=()=>$('file').click()
-$('file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.length||!d.every(z=>typeof z.name==='string'&&Array.isArray(z.rows)&&z.rows.length&&z.rows.every(r=>typeof r.t==='string'&&typeof r.v==='string'&&tags[r.g])&&Array.isArray(z.clips)&&z.clips.every(c=>[c.name,c.start,c.end].every(v=>typeof v==='string'))))throw Error();db=db.concat(d);s=db.at(-1);openSession()}catch{window.alert('無效備份 Invalid backup')}e.target.value=''}
+$('file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.length||!d.every(z=>typeof z.name==='string'&&Array.isArray(z.rows)&&z.rows.length&&z.rows.every(r=>typeof r.t==='string'&&typeof r.v==='string'&&tags[r.g])&&Array.isArray(z.clips)&&z.clips.every(c=>[c.name,c.start,c.end].every(v=>typeof v==='string'))))throw Error();db=db.concat(d);s=db.at(-1);openSession()}catch{window.alert('請選擇 Live Logger 的 JSON 備份檔。 Choose a Live Logger JSON backup.')}e.target.value=''}
 window.onresize=()=>document.querySelectorAll('textarea').forEach(size)
 openSession();tick()
 </script></html>
