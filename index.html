@@ -143,6 +143,14 @@ header{display:flex;align-items:center;gap:12px}#status{font-size:13px;color:#d2
 .delivery .autoDate{color:#174f9a;font-weight:700}
 .memoHead label{font-size:14px;color:#38564e}.memoHead input{font-size:16px;margin-left:6px}
 @media(max-width:760px){#divider{margin:14px 0}#guide{padding:0 12px}.memoHead label{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.memoHead input{flex:1;min-width:112px;margin:0}.bottom .support{margin-inline:auto}}
+#chooser[hidden]{display:none}
+#missing{margin-top:10px;color:#9e2430;background:#fff2f2;padding:10px;border-radius:8px;font-size:14px}
+.under #filterbar{order:0;margin:0;width:auto}.under #filterbar label{font-size:13px;color:#54616d}
+.step{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;margin-right:10px;color:white;background:#14675f;font:700 15px system-ui}
+.upload .step{background:#295d91}
+@media(min-width:981px){.sessionbar:has(#chooser[hidden]){grid-template-columns:1fr 1.6fr auto}.sessionbar:has(#chooser[hidden]) #newSession{order:1}}
+@media(max-width:980px){.sessionbar:has(#chooser[hidden])>label:first-child{grid-column:1}}
+@media(max-width:540px){.under #filterbar label{font-size:0}.under #filter{width:124px}.under{gap:4px}}
 </style>
 <div id=camp lang=en>Designed for <b>2026 Global Tzu Ching Camp</b></div>
 <header><b><strong>◉</strong> Conference Live Logger</b><span id=status></span><strong id=live></strong><div id=now><span id=today></span><time id=clock></time></div></header>
@@ -150,26 +158,26 @@ header{display:flex;align-items:center;gap:12px}#status{font-size:13px;color:#d2
 <div id=intro><aside id=privacy><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-4-11 3 3 5-5"/></svg><div><b>同一網址，各自記錄 · Same link, separate notes</b>
 <p>筆記只在這個瀏覽器自動暫存，下載後才有檔案。<br>Notes stay in this browser. Download a copy to keep a file.</p></div></aside>
 <details id=guide><summary>第一次使用？看 3 步驟 · Quick start</summary>
-<ol><li>先填姓名，再在日期後輸入場次名稱（例：1220_開幕）。下一場按「＋ 新場次」。<small>Enter your name, then name the session, e.g. 1220_Opening. Choose New session for the next talk.</small></li>
+<ol><li>姓名只需填一次，聽打和摘要共用。請在日期後輸入場次名稱（例：1220_開幕）。下一場按「＋ 新場次」。<small>Enter your name once for both live notes and the summary. Name the session, e.g. 1220_Opening. Choose New session for the next talk.</small></li>
 <li>開始打字就會記下時間。按 Enter 或「下一段」分開記錄每句金句，再選「❝ 金句」。多人分享時可加上講者姓名。<small>The first keystroke sets the time. Press Enter or tap Next for each new quote and tag it Quote. Add names if several people speak.</small></li>
 <li>場後寫摘要，再下載 Excel 留底。交給剪輯組時，下載 CSV，開啟 Google Drive 後自行上傳。<small>Write your summary and download Excel for your records. For the editor, download the CSV and upload it to Google Drive.</small></li></ol></details></div><hr id=divider>
-<article id=workspace aria-label="場次記錄 Session workspace"><div class="bar sessionbar"><label>聽打者姓名 Logger name<input id=writer size=16 placeholder="姓名 Name"></label><label>選擇場次 · My sessions<select id=sessions></select></label><button id=newSession>＋ 新場次 New session</button><label class=rename>場次名稱 Session name · MMDD_Session Name<input id=titleField placeholder="例：1220_開幕典禮"></label></div>
-<div id=recovery hidden><div role=status><div id=deletedLabel></div><small>重新整理前可復原 · Undo before refreshing</small></div><button id=recover>復原 Undo</button></div>
+<article id=workspace aria-label="場次記錄 Session workspace"><div class="bar sessionbar"><label>姓名 Name *<input required id=writer size=16 placeholder="姓名 Name"></label><label id=chooser>切換場次 · My sessions<select id=sessions></select></label><button id=newSession>＋ 新場次 New session</button><label class=rename>場次名稱 Session name * · MMDD_Session Name<input required id=titleField placeholder="例：1220_開幕典禮"></label></div>
+<div id=missing role=alert hidden></div><div id=recovery hidden><div role=status><div id=deletedLabel></div><small>重新整理前可復原 · Undo before refreshing</small></div><button id=recover>復原 Undo</button></div>
 <div id=modes role=group aria-label="筆記模式 Note mode"><button id=showLive aria-pressed=true aria-controls=timed>現場聽打 Live notes</button><button id=showPlain aria-pressed=false aria-controls=plain>場後摘要 Summary</button></div>
 <div class="quoteLine"><div id=counter><span class=indicator>即時 Live</span><strong id=quotes role=status aria-atomic=true></strong></div>
-<div id=filterbar><label>篩選 Filter <select aria-label="篩選 Filter" id=filter></select></label></div>
 <small id=quoteTip></small></div>
 <div id=timed><section><div class="row head"><span>時間 Time</span><span>影片時間 Clip time</span><span>聽打 Notes</span><span>標記 Tag</span></div><div id=notes></div></section>
-<div class="bar under"><small>Enter 下一段 Next　·　Shift + Enter 換行 New line</small><button id=undo hidden>復原 Undo</button><button id=clean class=danger>清除空白列 Clear blank rows</button></div><div id=cleanPanel hidden role=status style="padding:12px;background:white;border-radius:10px;margin-bottom:12px"><span id=cleanMsg></span><div class=bar id=cleanActions><button id=noClean>取消 Cancel</button><button class=danger id=yesClean>確定清除 Confirm</button></div></div>
+<div class="bar under"><div id=filterbar><label>篩選 Filter <select aria-label="篩選 Filter" id=filter></select></label></div>
+<small>Enter 下一段 Next　·　Shift + Enter 換行 New line</small><button id=undo hidden>復原 Undo</button><button id=clean class=danger>清除空白列 Clear blank rows</button></div><div id=cleanPanel hidden role=status style="padding:12px;background:white;border-radius:10px;margin-bottom:12px"><span id=cleanMsg></span><div class=bar id=cleanActions><button id=noClean>取消 Cancel</button><button class=danger id=yesClean>確定清除 Confirm</button></div></div>
 </div>
 <div id=plain hidden>
-<div class="bar memoHead"><b>摘要 Summary · 5W1H</b><label class=push>摘要撰寫人 Author <input id=author size=15 placeholder="補姓名 Add name"></label></div>
+<div class="bar memoHead"><b>摘要 Summary · 5W1H</b></div>
 <div id=questions><div><b>Who</b> 誰參與或分享？</div><div><b>What</b> 發生了什麼事？</div><div><b>When</b> 什麼時候？</div><div><b>Where</b> 在哪裡？</div><div><b>Why</b> 為什麼要做？</div><div><b>How</b> 如何進行？</div></div><button id=outline>＋ 插入提綱 Insert outline</button><textarea id=memo aria-label="摘要 Summary" placeholder="寫下本場重點，或插入 5W1H 提綱。&#10;Write freely or insert the 5W1H outline."></textarea>
 <small id=saveMemo role=status></small></div>
 <div class="bar delivery">
-<div><b>下載本場紀錄 · Download</b><p>Excel 含聽打和摘要。交給剪輯組請選 CSV。<br>Excel includes both sheets. Choose CSV for the video editor.</p></div>
+<div><b><span class=step>1</span>下載紀錄 · Download</b><p>Excel 含聽打和摘要。交給剪輯組請選 CSV。<br>Excel includes both sheets. Choose CSV for the video editor.</p></div>
 <div class=actions><button class=primary id=xlsx>完整紀錄 · Full report<span>Excel (.xlsx)</span></button><button id=csv>僅聽打 · Live notes<span>CSV</span></button><button id=word>僅摘要 · Summary<span>Word (.docx)</span></button></div>
-<div class=upload><div><b>上傳檔案 · Upload</b><p>確認內容後，請手動上傳至<strong id=dayHint>場次當天</strong>的資料夾。<br>Review your file and upload it to the folder for <strong id=dayEn>the session date</strong>.</p></div><a href="https://drive.google.com/drive/folders/141hCEsjKBWBgUNF5TxcUHq9OrpQCMmrz" target="_blank" rel="noopener noreferrer" id=drive>開啟 · Open Google Drive <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div>
+<div class=upload><div><b><span class=step>2</span>上傳檔案 · Upload</b><p>確認內容後，請手動上傳至<strong id=dayHint>場次當天</strong>的資料夾。<br>Review your file and upload it to the folder for <strong id=dayEn>the session date</strong>.</p></div><a href="https://drive.google.com/drive/folders/141hCEsjKBWBgUNF5TxcUHq9OrpQCMmrz" target="_blank" rel="noopener noreferrer" id=drive>開啟 · Open Google Drive <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div>
 </article>
 <footer><h2>其他工具 <span>Session tools</span></h2><div id=utilities><details id=sync><summary>剪輯組｜影片校時 · Video sync　<span id=count></span></summary>
 <p>匯入原始聽打 CSV，另建剪輯場次。檔案只在此裝置處理，原片時間會依新設定重算。<br>Import a Live Logger CSV into a separate session on this device. Video offsets will be recalculated.</p>
@@ -180,14 +188,21 @@ header{display:flex;align-items:center;gap:12px}#status{font-size:13px;color:#d2
 <p>要換電腦或手機？先下載一份備份檔，裡面有這個瀏覽器的所有場次。<br>Save all sessions in this browser to one file, including notes, summaries, names, tags and video timings.</p>
 <button id=backup>下載所有場次備份 · Back up all sessions (JSON)</button>
 <p>換裝置時，在新裝置選擇這份備份檔。原有場次會保留，重複匯入會多一份。<br>On your new device, select the backup file. Existing sessions stay intact. Importing twice creates duplicates.</p>
-<button id=restore>選擇備份檔還原 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><details id=manage><summary>刪除本場次 · Delete session</summary><p>刪除會一併移除本場的聽打、摘要及影片校時。<br>Deleting this session removes its live notes, summary and video timings.</p><button class=danger id=deleteSession>刪除本場次 Delete session</button></details></div><div class="bar bottom"><small>Conference Live Logger <span>v2.7</span></small><div class="push support"><a href="https://wa.me/6597769617?text=found%20a%20bug%20on%20live%20logger%3A" target="_blank" rel="noopener noreferrer" aria-label="Report a bug via WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.1 8L3 21l1.4-5A9 9 0 1 1 21 11.5Z"/><path d="M7.5 11.5h2m1.5 0h2m1.5 0h2"/></svg><span class=contact>Report a bug via WhatsApp</span> <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div></footer>
+<button id=restore>選擇備份檔還原 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><details id=manage><summary>刪除本場次 · Delete session</summary><p>刪除會一併移除本場的聽打、摘要及影片校時。<br>Deleting this session removes its live notes, summary and video timings.</p><button class=danger id=deleteSession>刪除本場次 Delete session</button></details></div><div class="bar bottom"><small>Conference Live Logger <span>v3.1</span></small><div class="push support"><a href="https://wa.me/6597769617?text=found%20a%20bug%20on%20live%20logger%3A" target="_blank" rel="noopener noreferrer" aria-label="Report a bug via WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.1 8L3 21l1.4-5A9 9 0 1 1 21 11.5Z"/><path d="M7.5 11.5h2m1.5 0h2m1.5 0h2"/></svg><span class=contact>Report a bug via WhatsApp</span> <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
 function el(tag,parent,txt){let x=document.createElement(tag);parent.append(x);if(txt!=null)x.textContent=txt;return x}
 const pad=n=>String(n).padStart(2,'0'),hms=n=>[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(pad).join(':'),local=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+[d.getHours(),d.getMinutes(),d.getSeconds()].map(pad).join(':')
 try{$('writer').value=localStorage.getItem(key+'.writer')||''}catch{}
-$('writer').oninput=()=>{try{localStorage.setItem(key+'.writer',$('writer').value)}catch{}}
+$('writer').oninput=()=>{
+const name=$('writer').value.trim()
+s.logger=name;s.memoAuthor=name
+try{localStorage.setItem(key+'.writer',name)}catch{}
+for(const r of s.rows)if(r.autoWriter||!r.writer){r.writer=name;r.autoWriter=true}
+document.querySelectorAll('#notes .row').forEach(x=>x.querySelector('.author').textContent=x.data.writer||'')
+save()
+}
 function blank(){return {t:'',v:'',g:0}}
 function fresh(n){return {name:local().slice(5,10).replace('-','')+'_Session '+n,clips:[],rows:[blank()]}}
 let db=[fresh(1)],blocked=false
@@ -206,13 +221,8 @@ const box=$('memo')
 if(!box.value.includes('Who ｜')){box.value+=(box.value?'\n\n':'')+Array.from(document.querySelectorAll('#questions b'),b=>b.textContent+' ｜ ').join('\n');box.dispatchEvent(new Event('input'))}
 box.focus();const pos=box.value.indexOf('Who ｜')+6;box.setSelectionRange(pos,pos)
 }
-$('author').oninput=()=>{s.memoAuthor=$('author').value.trim();save()}
-$('memo').oninput=()=>{
-if(!s.memo&&s.memoAuthor===undefined&&$('memo').value.trim()){
- s.memoAuthor=$('writer').value.trim();$('author').value=s.memoAuthor
-}
-s.memo=$('memo').value;save()}
-function authorName(){return typeof s.memoAuthor==='string'?s.memoAuthor.trim():''}
+$('memo').oninput=()=>{s.memo=$('memo').value;s.memoAuthor=authorName();save()}
+function authorName(){return $('writer').value.trim()}
 function summaryWord(){
  const xml=v=>String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const para=(text,size,colour,bold=false)=>'<w:p><w:pPr><w:spacing w:after="120" w:line="340" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:eastAsia="Microsoft JhengHei"/>'+(bold?'<w:b/>':'')+'<w:color w:val="'+colour+'"/><w:sz w:val="'+size+'"/></w:rPr><w:t xml:space="preserve">'+xml(text).replaceAll('\t','</w:t><w:tab/><w:t xml:space="preserve">')+'</w:t></w:r></w:p>'
@@ -235,7 +245,7 @@ const n=s.rows.filter(r=>r.g===2&&r.v.trim()&&r.t).length
 if($('quotes').textContent!=='金句 Quotes · '+n)$('quotes').textContent='金句 Quotes · '+n
 $('quoteTip').textContent=plainMode?(n?'':'還沒標記金句。 No quotes tagged yet.'):'先記金句，場後再寫摘要。 Capture quotes first. Summarise later.'
 }
-function save(){quoteStatus();try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').classList.remove('failed');$('alert').textContent='';$('status').textContent='✓ 自動暫存 Autosaved'}catch{$('status').classList.add('failed');$('status').textContent='⚠ 暫存失敗 Not saved';$('alert').textContent='無法暫存。請先下載備份，再關閉網頁。 Download a backup before closing this page.'}$('saveMemo').textContent=$('status').textContent;$('word').disabled=!s.memo}
+function save(){quoteStatus();$('missing').hidden=true;try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').classList.remove('failed');$('alert').textContent='';$('status').textContent='✓ 自動暫存 Autosaved'}catch{$('status').classList.add('failed');$('status').textContent='⚠ 暫存失敗 Not saved';$('alert').textContent='無法暫存。請先下載備份，再關閉網頁。 Download a backup before closing this page.'}$('saveMemo').textContent=$('status').textContent;$('word').disabled=!s.memo}
 function tick(){
 let now=local(),clip=offset(now).join(' ').trim()
 if($('clock').dateTime!==now){
@@ -281,15 +291,14 @@ let t=el('span',x,r.t.slice(11)||'—');t.className='mono';t.title=r.t
 el('span',x,offset(r.t).join(' ').trim()||'—').className='mono'
 let a=el('textarea',x);a.rows=1;a.placeholder='開始輸入… Start typing';a.value=r.v;size(a)
 let g=el('select',x);const ids=tagOrder.includes(r.g)?tagOrder:[...tagOrder,r.g];options(g,ids.map(id=>tags[id]));g.selectedIndex=ids.indexOf(r.g);g.onchange=()=>{r.g=ids[g.selectedIndex];if(ids.length>3&&g.selectedIndex<3)g.remove(3);save()}
-let by=el('button',x,r.v?(r.writer||'補姓名 Add name'):'')
+let by=el('span',x,r.writer||'')
 by.className='author'
 a.setAttribute('aria-label','筆記 Note '+(i+1));g.setAttribute('aria-label','標記 Tag '+(i+1))
 let next=el('button',x,'下一段 Next ↵');next.className='nextNote'
 next.onclick=()=>{if(!r.v.trim()){a.focus();return}advance()}
 by.style.cssText='grid-column:1/3;text-align:left;border:none;background:none;color:#54716a;padding:0;overflow-wrap:anywhere;font-size:12px'
 by.hidden=!r.v
-by.onclick=()=>{let v=prompt('此筆聽打者 Logger for this entry',r.writer||$('writer').value);if(v!==null){r.writer=v.trim();by.textContent=r.writer||'補姓名 Add name';save()}}
-function stamp(){if(!r.t){r.writer=$('writer').value.trim();by.textContent=r.writer||'補姓名 Add name';x.classList.remove('preview');r.t=local();t.textContent=r.t.slice(11);t.title=r.t;x.children[1].textContent=offset(r.t).join(' ').trim()||'—'}}
+function stamp(){if(!r.t){r.writer=authorName();r.autoWriter=true;by.textContent=r.writer;x.classList.remove('preview');r.t=local();t.textContent=r.t.slice(11);t.title=r.t;x.children[1].textContent=offset(r.t).join(' ').trim()||'—'}}
 a.onfocus=()=>{if(!r.v.trim()&&r.t){r.t="";t.title="";t.textContent=x.children[1].textContent="—";save()}}
 a.oncompositionstart=stamp
 a.oninput=()=>{if(a.value)stamp();if(!a.value&&i===s.rows.length-1){r.t="";t.textContent=x.children[1].textContent="—"}r.v=a.value;by.hidden=!r.v;stats();size(a);save()}
@@ -347,7 +356,11 @@ const h=removed.spare
 if(h&&s.rows.includes(h)&&!h.v&&!h.t&&!h.g)s.rows.splice(s.rows.indexOf(h),1)
 for(let {r,i} of removed.items)s.rows.splice(i,0,r)
 removed=null;openSession(false);notice('已復原空白列。 Blank rows restored.')}}
-function openSession(focusLast=true){$('csvResult').textContent='';$('manage').open=false;displayMode();$('author').value=authorName();$('memo').value=typeof s.memo==='string'?s.memo:'';$('memo').scrollTop=0;hint();$('cleanPanel').hidden=true;$('undo').hidden=!removed||removed.session!==s;let x=$('sessions');x.replaceChildren();options(x,db.map(z=>z.name));x.selectedIndex=db.indexOf(s);$('titleField').value=s.name;$('filter').selectedIndex=0;clips();stats();draw(focusLast&&!plainMode?s.rows.length-1:-1);save()}
+function openSession(focusLast=true){$('csvResult').textContent='';$('manage').open=false;displayMode();$('chooser').hidden=db.length<2
+const known=[...new Set(s.rows.map(r=>r.writer).filter(Boolean))]
+if(s.logger===undefined)s.logger=s.memoAuthor||(known.length===1?known[0]:known.length?'':$('writer').value.trim())
+$('writer').value=s.logger
+$('memo').value=typeof s.memo==='string'?s.memo:'';$('memo').scrollTop=0;hint();$('cleanPanel').hidden=true;$('undo').hidden=!removed||removed.session!==s;let x=$('sessions');x.replaceChildren();options(x,db.map(z=>z.name));x.selectedIndex=db.indexOf(s);$('titleField').value=s.name;$('filter').selectedIndex=0;clips();stats();draw(focusLast&&!plainMode?s.rows.length-1:-1);save()}
 $('sessions').onchange=e=>{s=db[e.target.selectedIndex];openSession()}
 $('titleField').oninput=e=>{s.name=e.target.value;hint();$('sessions').selectedOptions[0].textContent=s.name;save()}
 const titleInput=$('titleField')
@@ -362,6 +375,17 @@ $('writer').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e
 titleInput.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();(plainMode?$('memo'):document.querySelector('#notes .row:last-child textarea'))?.focus()}}
 $('newSession').onclick=()=>{plainMode=false;s=fresh(db.length+1);db.push(s);openSession();selectName()}
 $('filter').onchange=()=>draw()
+function checkFields(e){
+const name=authorName(),title=$('titleField').value.trim().replace(/^\d{4}_/,'').trim()
+const missing=!name?$('writer'):!title||/^Session\s*\d+$/i.test(title)||/^\d{4}$/.test(title)?$('titleField'):null
+if(!missing)return
+e.preventDefault();e.stopImmediatePropagation()
+$('missing').textContent=!name?'請先填寫姓名，再下載。 Enter your name before downloading.':'請先填寫場次名稱，例如 1220_開幕。 Enter a session name, e.g. 1220_Opening.'
+$('missing').hidden=false
+missing.focus({preventScroll:true});missing.scrollIntoView({block:'center'})
+if(missing===$('titleField'))selectName()
+}
+for(const id of ['xlsx','csv','word','backup','editedCsv'])$(id).addEventListener('click',checkFields,true)
 function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 $('backup').onclick=()=>download('Logger-'+local().replaceAll(':','-')+'.json',JSON.stringify(db),'application/json')
 function readLogCSV(raw){
@@ -414,7 +438,7 @@ $('sourceCsv').onchange=async e=>{
 }
 $('editedCsv').onclick=()=>$('csv').click()
 
-function logRows(){return [['場次 Session','現場 Local','影片 File','時間 Offset','聽打 Notes','標記 Tag','聽打者 Logger'],...s.rows.filter(r=>r.v.trim()).map(r=>[s.name,r.t.replace('T',' '),...offset(r.t),r.v,tags[r.g],r.writer||""])]
+function logRows(){return [['場次 Session','現場 Local','影片 File','時間 Offset','聽打 Notes','標記 Tag','聽打者 Logger'],...s.rows.filter(r=>r.v.trim()).map(r=>[s.name,r.t.replace('T',' '),...offset(r.t),r.v,tags[r.g],r.writer||authorName()])]
 }
 // Store UTF-8 XML parts in a ZIP without compression. No network requests.
 function packWorkbook(parts){
