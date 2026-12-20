@@ -26,7 +26,7 @@ section{background:transparent;overflow:visible}#notes{display:grid;gap:10px;gri
 .delivery button{width:100%}footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 }
 @media(max-width:370px){header b{font-size:13px}.sessionbar label{font-size:12px}.row{padding:9px}.bar b{font-size:16px}}
-.delivery .actions{display:flex;flex-wrap:wrap;gap:10px;width:100%}.actions>*{flex:1 1 220px;display:flex;align-items:center;justify-content:center;min-height:46px;font:500 14px system-ui;border-radius:9px;text-align:center;padding:9px}#drive{background:#28579a;color:white;text-decoration:none}#drive:hover{background:#1e4276}.delivery strong{color:#174e48}#csv{font-size:14px}#modes{display:flex;background:#e0e9e3;padding:4px;border-radius:12px;gap:4px;margin:20px 0 12px}#modes button{flex:1;min-height:44px;border:none;background:transparent;color:#30564c;font-weight:600}#modes [aria-pressed=true]{background:#164e45;color:white}#plain{background:white;border:1px solid #d6dfd8;border-radius:12px;padding:14px}#memo{overflow:auto;resize:vertical;min-height:220px;height:46vh;height:46dvh;line-height:1.8;background:white;padding:12px;border:1px solid #dae3df;border-radius:8px;display:block}#memo:focus{outline:2px solid #438978}#plain p{margin-top:0}#plain .bar{margin-bottom:0}#plain button:disabled{opacity:.55}#timed[hidden],#plain[hidden],#sync[hidden]{display:none}@media(max-width:500px){#modes button{font-size:13px;padding:6px}#plain{padding:10px}}
+.delivery .actions{display:flex;flex-wrap:wrap;gap:10px;width:100%}.actions>*{flex:1 1 220px;display:flex;align-items:center;justify-content:center;min-height:46px;font:500 14px system-ui;border-radius:9px;text-align:center;padding:9px}#drive{background:#28579a;color:white;text-decoration:none}#drive:hover{background:#1e4276}.delivery strong{color:#174e48}#modes{display:flex;background:#e0e9e3;padding:4px;border-radius:12px;gap:4px;margin:20px 0 12px}#modes button{flex:1;min-height:44px;border:none;background:transparent;color:#30564c;font-weight:600}#modes [aria-pressed=true]{background:#164e45;color:white}#plain{background:white;border:1px solid #d6dfd8;border-radius:12px;padding:14px}#memo{overflow:auto;resize:vertical;min-height:220px;height:46vh;height:46dvh;line-height:1.8;background:white;padding:12px;border:1px solid #dae3df;border-radius:8px;display:block}#memo:focus{outline:2px solid #438978}#plain p{margin-top:0}#plain .bar{margin-bottom:0}#plain button:disabled{opacity:.55}#timed[hidden],#plain[hidden],#sync[hidden]{display:none}@media(max-width:500px){#modes button{font-size:13px;padding:6px}#plain{padding:10px}}
 button,input,select,#drive{min-height:44px}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #3578b9;outline-offset:2px}
 button:disabled{opacity:.55;cursor:not-allowed}button.primary:hover,.nextNote:hover{background:#0b3832}
@@ -93,7 +93,15 @@ button.primary,.nextNote,#modes [aria-pressed=true]{background:var(--pine);color
 .bottom a:hover{background:#dfede6}
 @media(max-width:650px){.bottom{justify-content:center}.bottom a{width:auto;margin:0}.delivery .actions{grid-template-columns:1fr 1fr}.delivery .actions button{font-size:13px;padding:7px 3px}}
 @media(max-width:370px){.delivery .actions{grid-template-columns:1fr}}
-#xlsx{background:#ffac76;color:#402215;border:1px solid #ed945d}#xlsx:hover{background:#ff995c}
+#xlsx{background:#14675f;color:white;border:1px solid #14675f}#xlsx:hover{background:#104a45}
+#privacy{display:flex;gap:12px;padding:14px 18px;background:#e3eee9;color:#18483f;border-radius:12px;margin-bottom:10px}
+#privacy svg{flex:none}#privacy b{font-size:15px}#privacy p{margin:5px 0 0;color:#365a52;font-size:14px;line-height:1.55}
+#guide{background:transparent;border:1px solid #cbdad3;padding:0 16px}#guide summary{padding:10px 0;font-size:14px}
+.bottom a .contact{font-size:13px;line-height:1.45;color:inherit;text-align:left}
+#workspace .actions button{font:600 14px/1.45 system-ui;padding:9px 4px}
+#workspace .actions button span{font:500 13px/1.35 system-ui}
+@media(max-width:760px){#privacy{padding:12px;gap:8px}#privacy svg{display:none}#privacy b{font-size:14px}#privacy p{font-size:13px}#workspace .actions{grid-template-columns:repeat(2,minmax(0,1fr))}#workspace .actions button{font-size:13px}#workspace .actions button span{font-size:12px}}
+@media(max-width:375px){#workspace .actions{grid-template-columns:1fr}}
 #drive{background:#295d91;color:white}#drive:hover{background:#1c4774}
 #csv,#pickCsv,#editedCsv{background:#e0f1eb;border:1px solid #95c7b9;color:#164e45}
 #csv:hover,#pickCsv:hover,#editedCsv:enabled:hover{background:#cce9df}
@@ -102,11 +110,13 @@ button.primary,.nextNote,#modes [aria-pressed=true]{background:var(--pine);color
 </style>
 <header><b><strong>◉</strong> Conference Live Logger</b><span class=push id=status></span><span>現在 Now <time id=clock></time></span><strong id=live></strong></header>
 <main><div id=alert></div>
+<aside id=privacy><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-4-11 3 3 5-5"/></svg><div><b>同一個網址，各自記錄 · Same link, separate sessions</b>
+<p>筆記只存在這台裝置的瀏覽器裡。別人打開同一網址也看不到你的筆記。共用裝置請使用不同的瀏覽器設定檔。<br>Notes stay in this browser on this device. Others opening the link can’t see them. On a shared device, use separate browser profiles.</p></div></aside>
 <details id=guide><summary>第一次使用？看 3 步驟 · Quick start</summary>
 <ol><li>在日期後填寫場次名稱，例如「1220_開幕典禮」。下一場按「＋ 新場次」。<small>Use MMDD_Session Name, e.g. 1220_Opening. For the next one, choose ＋ New session.</small></li>
 <li>填寫聽打者姓名。每句金句另開一段，選「❝ 金句」。若有多位講者，建議用「講者＋原話」。<small>Enter your name. Tag each quote separately. If several people speak, consider adding their names.</small></li>
 <li>場後用 5W1H 寫摘要。要同時保存兩份紀錄，下載一次 Excel 即可。只交聽打紀錄時選 CSV。<small>Write the summary afterwards. Download one Excel workbook for both sheets, or CSV for timestamps only.</small></li></ol></details>
-<article id=workspace aria-label="場次記錄 Session workspace"><div class="bar sessionbar"><label>切換場次 Switch session<select id=sessions></select></label><button id=newSession>＋ 新場次 New session</button><label class=rename>場次名稱 Session name · MMDD_Session Name<input id=titleField placeholder="例：1220_開幕典禮"></label><label>聽打者姓名 Logger name<input id=writer size=16 placeholder="姓名 Name"></label></div>
+<article id=workspace aria-label="場次記錄 Session workspace"><div class="bar sessionbar"><label>本機已存場次 · Saved sessions<select id=sessions></select></label><button id=newSession>＋ 新場次 New session</button><label class=rename>場次名稱 Session name · MMDD_Session Name<input id=titleField placeholder="例：1220_開幕典禮"></label><label>聽打者姓名 Logger name<input id=writer size=16 placeholder="姓名 Name"></label></div>
 <button hidden id=recover></button>
 <div id=modes role=group aria-label="筆記模式 Note mode"><button id=showLive aria-pressed=true aria-controls=timed>現場聽打 Live notes</button><button id=showPlain aria-pressed=false aria-controls=plain>場後摘要 Summary</button></div>
 <div class="bar quoteLine"><strong id=quotes style="color:#185547"></strong><small id=quoteTip></small></div>
@@ -128,10 +138,10 @@ button.primary,.nextNote,#modes [aria-pressed=true]{background:var(--pine);color
 <p>按「新增影片」，請填原片實際開錄日期和時間，預填首筆時間僅供參考。每次重新錄影新增一段，停機時間可留空，預設至下一段開始。<br>Choose Add clip and enter the actual recording start time. Add one start per file. Optional stop times exclude gaps. Use your device’s local time.</p>
 <div id=segments></div><button id=add>＋ 新增影片 Add clip</button> <button class=primary id=recalc>重新計算 Recalculate</button><p id=report></p><button id=editedCsv>下載校時後 CSV · Download synced CSV</button></details>
 <details id=tools><summary>備份或還原筆記 · Backup &amp; restore</summary>
-<p><b>想在另一台電腦繼續聽打？</b><br>先下載一個檔案，保存所有場次的聽打紀錄、摘要、聽打者姓名、標記和影片校時設定。請妥善保管這個檔案。<br>Save all sessions, including summaries, names, tags and video timings in one backup file. Keep it somewhere safe.</p>
-<button id=backup>下載所有場次的備份 · Download backup (JSON)</button>
-<p><b>已經有備份檔？</b><br>選擇之前下載的 JSON 檔，所有場次都會加到清單裡。原有筆記會保留，重複匯入會多一份。<br>Choose a saved JSON backup to add all its sessions. Existing notes stay intact. Importing twice creates duplicates.</p>
-<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><details id=manage><summary>刪除本場次 · Delete session</summary><p>刪除會一併移除本場的聽打、摘要及影片校時。<br>Deleting this session removes its live notes, summary and video timings.</p><button class=danger id=deleteSession>刪除本場次 Delete session</button></details></div><div class="bar bottom"><small>Conference Live Logger <span>v2.2</span></small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer" aria-label="用 WhatsApp 聯絡 Mavis · Contact Mavis on WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.1 8L3 21l1.4-5A9 9 0 1 1 21 11.5Z"/><path d="M7.5 11.5h2m1.5 0h2m1.5 0h2"/></svg>聯絡 Mavis · WhatsApp chat <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></footer>
+<p>一次下載這裡儲存的所有場次，包含聽打、摘要、姓名、標記和校時設定。<br>Save all sessions in this browser to one file, including notes, summaries, names, tags and video timings.</p>
+<button id=backup>下載本機所有場次 · Download all local sessions (JSON)</button>
+<p>換裝置時，在新裝置選擇這份備份檔。原有場次會保留，重複匯入會多一份。<br>On your new device, select the backup file. Existing sessions stay intact. Importing twice creates duplicates.</p>
+<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><details id=manage><summary>刪除本場次 · Delete session</summary><p>刪除會一併移除本場的聽打、摘要及影片校時。<br>Deleting this session removes its live notes, summary and video timings.</p><button class=danger id=deleteSession>刪除本場次 Delete session</button></details></div><div class="bar bottom"><small>Conference Live Logger <span>v2.3</span></small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer" aria-label="用 WhatsApp 聯絡 Mavis · Contact Mavis on WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.1 8L3 21l1.4-5A9 9 0 1 1 21 11.5Z"/><path d="M7.5 11.5h2m1.5 0h2m1.5 0h2"/></svg><span class=contact>聯絡 Mavis<br>Contact Mavis on WhatsApp</span> <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
@@ -179,7 +189,7 @@ const n=s.rows.filter(r=>r.g===2&&r.v.trim()&&r.t).length
 $('quotes').textContent='❝ 金句 Quotes · '+n
 $('quoteTip').textContent=plainMode?(n?'':'還沒標記金句。 No quotes tagged yet.'):'先記金句，場後再寫摘要。 Capture quotes first. Summarise later.'
 }
-function save(){quoteStatus();try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').classList.remove('failed');$('alert').textContent='';$('status').textContent='✓ 已存本機 Saved'}catch{$('status').classList.add('failed');$('status').textContent='⚠ 未存 Unsaved';$('alert').textContent='無法儲存，請立即到頁底「備份或還原筆記」下載備份 · Storage unavailable, back up now'}$('saveMemo').textContent=$('status').textContent;$('word').disabled=!s.memo}
+function save(){quoteStatus();try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').classList.remove('failed');$('alert').textContent='';$('status').textContent='✓ 已存本機 Saved locally'}catch{$('status').classList.add('failed');$('status').textContent='⚠ 未存 Unsaved';$('alert').textContent='無法儲存，請立即到頁底「備份或還原筆記」下載備份 · Storage unavailable, back up now'}$('saveMemo').textContent=$('status').textContent;$('word').disabled=!s.memo}
 function tick(){
 let now=local(),clip=offset(now).join(' ').trim()
 $('clock').textContent=now.slice(11)
@@ -408,6 +418,6 @@ let a=document.activeElement
 if(a?.id!=='memo'&&a?.tagName==='TEXTAREA'&&matchMedia('(max-width:760px)').matches&&a.getBoundingClientRect().height<visualViewport.height-100)a.scrollIntoView({block:'center'})
 })
 window.onresize=()=>document.querySelectorAll('#notes textarea').forEach(size)
-openSession();tick()
+openSession(false);tick()
 </script></html>
 
