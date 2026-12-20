@@ -27,38 +27,61 @@ section{background:transparent;overflow:visible}#notes{display:grid;gap:10px;gri
 }
 @media(max-width:370px){header b{font-size:13px}.sessionbar label{font-size:12px}.row{padding:9px}.bar b{font-size:16px}}
 .delivery .actions{display:flex;flex-wrap:wrap;gap:10px;width:100%}.actions>*{flex:1 1 220px;display:flex;align-items:center;justify-content:center;min-height:46px;font:500 14px system-ui;border-radius:9px;text-align:center;padding:9px}#drive{background:#28579a;color:white;text-decoration:none}#drive:hover{background:#1e4276}.delivery strong{color:#174e48}#csv{font-size:14px}#modes{display:flex;background:#e0e9e3;padding:4px;border-radius:12px;gap:4px;margin:20px 0 12px}#modes button{flex:1;min-height:44px;border:none;background:transparent;color:#30564c;font-weight:600}#modes [aria-pressed=true]{background:#164e45;color:white}#plain{background:white;border:1px solid #d6dfd8;border-radius:12px;padding:14px}#memo{overflow:auto;resize:vertical;min-height:220px;height:46vh;height:46dvh;line-height:1.8;background:white;padding:12px;border:1px solid #dae3df;border-radius:8px;display:block}#memo:focus{outline:2px solid #438978}#plain p{margin-top:0}#plain .bar{margin-bottom:0}#plain button:disabled{opacity:.55}#timed[hidden],#plain[hidden],#sync[hidden]{display:none}@media(max-width:500px){#modes button{font-size:13px;padding:6px}#plain{padding:10px}}
+button,input,select,#drive{min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #3578b9;outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}button.primary:hover,.nextNote:hover{background:#0b3832}
+#newSession,#outline,#undo,#recover{color:#14564c;border-color:#83ac9f}
+#newSession:hover,#outline:hover{background:#eaf4ed}
+#yesClean{background:#a1222e;color:white}#clean{font-size:13px;font-weight:500;margin-left:auto}
+#cleanPanel{scroll-margin:110px}#alert{z-index:3}#status.failed{color:#ffc7b5}
+.sessionbar{display:grid;grid-template-columns:minmax(150px,1fr) auto minmax(280px,1.75fr) minmax(160px,1fr)}
+.sessionbar label{grid-template-columns:minmax(0,1fr)}#sessions,#writer{width:100%;max-width:none}
+#questions{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px;background:#eff5f1;border-radius:9px;margin-bottom:12px;font-size:14px}
+#questions b{font-size:14px;color:#185547}.memoHead{margin-top:0}#saveMemo{display:block;margin-top:8px}
+#filterbar{justify-content:flex-end;margin:-55px 0 10px}#filter{width:auto}.quoteLine{padding-right:265px;min-height:45px;margin:0 0 10px}.under{margin-top:8px}
+.delivery{padding:20px;display:grid;gap:14px}.delivery p{margin:6px 0 0}.delivery .actions{display:grid;grid-template-columns:1.4fr 1fr 1fr}
+.upload{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #c9d9d1;padding-top:16px;gap:12px}
+#drive{display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:10px 16px;border-radius:9px}
+.delivery b{font-size:16px}footer{padding-top:6px}footer details{margin-bottom:10px;background:#fff;border:1px solid #dde3de}summary{color:#284f47}
+#guide{margin:0 0 14px}header{padding:14px 4%}main{margin-top:18px}
+@media(max-width:930px){.sessionbar{grid-template-columns:1fr auto}.sessionbar .rename,.sessionbar label:last-child{grid-column:1/-1}}
+@media(max-width:760px){header{padding:9px 12px}main{margin-top:10px}.sessionbar{grid-template-columns:minmax(0,1fr) auto}.sessionbar label:last-child{grid-column:1/-1}
+#questions{grid-template-columns:1fr 1fr;padding:10px;font-size:13px}#questions b{display:block}
+#filterbar{margin:-49px 0 8px}#filterbar label{font-size:0}#filter{max-width:148px}.quoteLine{padding:0 152px 0 0;gap:0;margin:0 0 4px}.quoteLine small{line-height:1.4;font-size:12px}
+.under small{display:none}.delivery{padding:14px}.delivery .actions{grid-template-columns:1fr 1.2fr;gap:8px}.delivery .actions>*{padding:6px;font-size:13px}#xlsx{grid-column:1/-1}.upload{display:grid;grid-template-columns:minmax(0,1fr)}.delivery p{line-height:1.5}
+#outline{font-size:13px}.memoHead{margin-bottom:8px}.bottom a{text-align:center}#clean{padding:8px}
+}
+@media(max-width:370px){.delivery .actions,#questions{grid-template-columns:1fr}#questions b{display:inline}}
 </style>
 <header><b><strong>◉</strong> Conference Live Logger</b><span class=push id=status></span><span>現在 Now <time id=clock></time></span><strong id=live></strong></header>
 <main><div id=alert></div>
 <details id=guide><summary>第一次使用？看 3 步驟 · Quick start</summary>
 <ol><li>在日期後填寫場次名稱，例如「1220_開幕典禮」。下一場按「＋ 新場次」。<small>Use MMDD_Session Name, e.g. 1220_Opening. For the next one, choose ＋ New session.</small></li>
 <li>填寫聽打者姓名。每句金句另開一段，選「❝ 金句」。若有多位講者，建議用「講者＋原話」。<small>Enter your name. Tag each quote separately. If several people speak, consider adding their names.</small></li>
-<li>場後再寫摘要。要同時保存兩份紀錄，下載一次 Excel 即可。只交聽打紀錄時選 CSV。<small>Write the summary afterwards. Download one Excel workbook for both sheets, or CSV for timestamps only.</small></li></ol></details>
-<div class="bar sessionbar"><label>切換場次 Switch session<select id=sessions></select></label><button id=newSession>＋ 新場次 New session</button><label class=rename>場次名稱 Session name · MMDD_Session Name<input id=titleField placeholder="例：1220_開幕典禮"></label><label>聽打者姓名 Logger name<input id=writer size=16 placeholder="姓名 Name"></label><button class=danger id=deleteSession>刪除本場次 Delete session</button></div>
+<li>場後用 5W1H 寫摘要。要同時保存兩份紀錄，下載一次 Excel 即可。只交聽打紀錄時選 CSV。<small>Write the summary afterwards. Download one Excel workbook for both sheets, or CSV for timestamps only.</small></li></ol></details>
+<div class="bar sessionbar"><label>切換場次 Switch session<select id=sessions></select></label><button id=newSession>＋ 新場次 New session</button><label class=rename>場次名稱 Session name · MMDD_Session Name<input id=titleField placeholder="例：1220_開幕典禮"></label><label>聽打者姓名 Logger name<input id=writer size=16 placeholder="姓名 Name"></label></div>
 <button hidden id=recover></button>
 <div id=modes role=group aria-label="筆記模式 Note mode"><button id=showLive aria-pressed=true aria-controls=timed>現場聽打 Live notes</button><button id=showPlain aria-pressed=false aria-controls=plain>場後摘要 Summary</button></div>
-<div class=bar><strong id=quotes style="color:#185547"></strong><small id=quoteTip></small></div>
-<div id=timed><div class=bar><button id=clean class=danger>清除空白列 Clear blank rows</button><button id=undo hidden>復原 Undo</button><select class=push id=filter></select></div>
-<div id=cleanPanel hidden role=status style="padding:12px;background:white;border-radius:10px;margin-bottom:12px"><span id=cleanMsg></span><div class=bar id=cleanActions><button id=noClean>取消 Cancel</button><button class=danger id=yesClean>確定清除 Confirm</button></div></div>
-<section><div class="row head"><span>首字 Start</span><span>原片 Clip / Offset</span><span>聽打 Notes</span><span>標記 Tag</span></div><div id=notes></div></section>
-<p>Enter 下一段 Next　·　Shift + Enter 換行 New line　·　空白列即時預覽，首字鎖定時間 Live until first input</p>
+<div class="bar quoteLine"><strong id=quotes style="color:#185547"></strong><small id=quoteTip></small></div>
+<div id=timed><div class=bar id=filterbar><label>篩選 Filter <select id=filter></select></label></div><section><div class="row head"><span>首字 Start</span><span>原片 Clip / Offset</span><span>聽打 Notes</span><span>標記 Tag</span></div><div id=notes></div></section>
+<div class="bar under"><small>Enter 下一段 Next　·　Shift + Enter 換行 New line</small><button id=undo hidden>復原 Undo</button><button id=clean class=danger>清除空白列 Clear blank rows</button></div><div id=cleanPanel hidden role=status style="padding:12px;background:white;border-radius:10px;margin-bottom:12px"><span id=cleanMsg></span><div class=bar id=cleanActions><button id=noClean>取消 Cancel</button><button class=danger id=yesClean>確定清除 Confirm</button></div></div>
 </div>
 <div id=plain hidden>
-<p><b>人、事、時、地、物</b>　場後用幾句話整理重點，寫完記得下載保存。<br>Summarise the session after it ends. Remember to download a copy.</p>
-<p>人｜誰參與或分享？ Who was involved?<br>事｜發生了什麼？ What happened?<br>時｜什麼時候？ When?<br>地｜在哪裡？ Where?<br>物｜提到哪些物品或素材？ Which objects or materials featured?</p>
-<textarea id=memo aria-label="摘要 Summary" placeholder="在這裡寫摘要，不記時間。&#10;Write your summary here without timestamps."></textarea>
+<div class="bar memoHead"><b>場後摘要 · 5W1H</b><button class=push id=outline>插入提綱 Insert outline</button></div>
+<div id=questions><div><b>Who</b> 誰參與或分享？</div><div><b>What</b> 發生了什麼事？</div><div><b>When</b> 什麼時候？</div><div><b>Where</b> 在哪裡？</div><div><b>Why</b> 為什麼要做？</div><div><b>How</b> 如何進行？</div></div><textarea id=memo aria-label="摘要 Summary" placeholder="寫下本場重點，或插入 5W1H 提綱。&#10;Write freely or insert the 5W1H outline."></textarea>
 <small id=saveMemo role=status></small></div>
-<div class="bar delivery"><p><b>一次下載，兩張工作表</b><br>Excel 包含本場的「聽打 Timestamps」和「摘要 Summary」。若只交聽打紀錄，請選 CSV。<br>One Excel file includes both sheets. Choose CSV to share timestamped entries only.</p>
-<div class=actions><button class=primary id=xlsx>下載完整紀錄 Excel (.xlsx)</button><button id=csv>只下載聽打 CSV</button><button id=word>下載摘要 Word (.docx)</button></div>
-<p>確認摘要可分享後，再將 Excel 上傳至<strong id=dayHint>場次當天</strong>的資料夾。<br>Check the summary before sharing. Upload to the folder for <strong id=dayEn>the session date</strong>.</p><a href="https://drive.google.com/drive/folders/141hCEsjKBWBgUNF5TxcUHq9OrpQCMmrz" target="_blank" rel="noopener noreferrer" class=push style="padding:12px;border-radius:9px" id=drive>開啟 Google Drive ↗</a></div>
-<footer><details id=sync><summary>影片校時（取得開錄時間後再填） · Video sync　<span id=count></span></summary>
+<div class="bar delivery">
+<div><b>1　下載本場紀錄 · Download</b><p>Excel 含聽打和摘要兩張工作表。只交聽打請選 CSV。<br>Excel includes both sheets. Choose CSV for live notes only.</p></div>
+<div class=actions><button class=primary id=xlsx>完整紀錄 Excel (.xlsx)</button><button id=csv>僅聽打 CSV</button><button id=word>僅摘要 Word (.docx)</button></div>
+<div class=upload><div><b>2　上傳檔案 · Upload</b><p>確認內容後，請手動上傳至<strong id=dayHint>場次當天</strong>的資料夾。<br>Review your file and upload it to the folder for <strong id=dayEn>the session date</strong>.</p></div><a href="https://drive.google.com/drive/folders/141hCEsjKBWBgUNF5TxcUHq9OrpQCMmrz" target="_blank" rel="noopener noreferrer" id=drive>開啟 Google Drive ↗</a></div></div>
+<footer><details id=sync><summary>影片校時 · Video sync　<span id=count></span></summary>
 <p>請填原片實際開錄日期和時間，預填首筆時間僅供參考。每次重新錄影新增一段，停機時間可留空，預設至下一段開始。<br>Log first, sync later. Add one start per file. Optional stop times exclude gaps. Use the Mac’s local time.</p>
 <div id=segments></div><button id=add>＋ 新增影片 Add clip</button> <button class=primary id=recalc>重新計算 Recalculate</button><p id=report></p></details>
 <details id=tools><summary>換電腦或找回筆記 · Move or restore notes</summary>
 <p><b>想在另一台電腦繼續聽打？</b><br>先下載一個檔案，保存所有場次的聽打紀錄、摘要、聽打者姓名、標記和影片校時設定。請妥善保管這個檔案。<br>Save all sessions, including summaries, names, tags and video timings in one backup file. Keep it somewhere safe.</p>
 <button id=backup>下載所有場次的備份 · Download backup (JSON)</button>
 <p><b>已經有備份檔？</b><br>選擇之前下載的 JSON 檔，所有場次都會加到清單裡。原有筆記會保留，重複匯入會多一份。<br>Choose a saved JSON backup to add all its sessions. Existing notes stay intact. Importing twice creates duplicates.</p>
-<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><div class="bar bottom"><small>Conference Live Logger · v1.16</small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer">發現問題？用 WhatsApp 聯絡 Mavis<br><span>Found a bug? Message Mavis on WhatsApp ↗</span></a></div></footer>
+<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><details id=manage><summary>場次管理 · Manage session</summary><p>刪除會一併移除本場的聽打、摘要及影片校時。<br>Deleting this session removes its live notes, summary and video timings.</p><button class=danger id=deleteSession>刪除本場次 Delete session</button></details><div class="bar bottom"><small>Conference Live Logger · v1.17</small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer">發現問題？用 WhatsApp 聯絡 Mavis<br><span>Found a bug? Message Mavis on WhatsApp ↗</span></a></div></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
@@ -72,13 +95,18 @@ let db=[fresh(1)],blocked=false
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{blocked=true}
 let s=db.at(-1),plainMode=false
 try{plainMode=sessionStorage.getItem(key+'.mode')==='plain';s=db[Number(sessionStorage.getItem(key+'.index')??-1)]||s}catch{}
-function displayMode(){quoteStatus();
+function displayMode(){document.querySelector('.quoteLine').style.paddingRight=plainMode?'0':'';quoteStatus();
 $('timed').hidden=$('sync').hidden=plainMode;$('plain').hidden=!plainMode
 $('showLive').setAttribute('aria-pressed',String(!plainMode));$('showPlain').setAttribute('aria-pressed',String(plainMode))
 try{sessionStorage.setItem(key+'.mode',plainMode?'plain':'live');sessionStorage.setItem(key+'.index',db.indexOf(s))}catch{}
 }
 $('showLive').onclick=()=>{plainMode=false;displayMode();document.querySelectorAll('#notes textarea').forEach(size)}
 $('showPlain').onclick=()=>{plainMode=true;displayMode();$('memo').focus()}
+$('outline').onclick=()=>{
+const box=$('memo')
+if(!box.value.includes('Who ｜')){box.value+=(box.value?'\n\n':'')+Array.from(document.querySelectorAll('#questions b'),b=>b.textContent+' ｜ ').join('\n');box.dispatchEvent(new Event('input'))}
+box.focus();const pos=box.value.indexOf('Who ｜')+6;box.setSelectionRange(pos,pos)
+}
 $('memo').oninput=()=>{s.memo=$('memo').value;save()}
 function summaryWord(){
  const xml=v=>String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -101,7 +129,7 @@ const n=s.rows.filter(r=>r.g===2&&r.v.trim()&&r.t).length
 $('quotes').textContent='❝ 金句 Quotes · '+n
 $('quoteTip').textContent=plainMode?(n?'':'還沒標記金句。 No quotes tagged yet.'):'先記金句，場後再寫摘要。 Capture quotes first. Summarise later.'
 }
-function save(){quoteStatus();try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').textContent='✓ 已存本機 Saved'}catch{$('status').textContent='⚠ 未存 Unsaved';$('alert').textContent='無法儲存，請立即到頁底「換電腦或找回筆記」下載備份 · Storage unavailable, back up now'}$('saveMemo').textContent=$('status').textContent;$('word').disabled=!s.memo}
+function save(){quoteStatus();try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').classList.remove('failed');$('alert').textContent='';$('status').textContent='✓ 已存本機 Saved'}catch{$('status').classList.add('failed');$('status').textContent='⚠ 未存 Unsaved';$('alert').textContent='無法儲存，請立即到頁底「換電腦或找回筆記」下載備份 · Storage unavailable, back up now'}$('saveMemo').textContent=$('status').textContent;$('word').disabled=!s.memo}
 function tick(){
 let now=local(),clip=offset(now).join(' ').trim()
 $('clock').textContent=now.slice(11)
@@ -124,7 +152,7 @@ function clips(){
 $('segments').replaceChildren();$('count').textContent=s.clips.length+' clips'
 s.clips.forEach((c,i)=>{let x=el('div',$('segments'));x.className='bar'
 for(let k of ['name','start','end']){let l=el('label',x,({name:'檔案 File ',start:'開始 In ',end:'停止 Out '})[k]),a=el('input',l);if(k!='name'){a.type='datetime-local';a.step=1}else a.size=10;a.value=c[k];a.onchange=a.oninput=()=>{c[k]=a.value;refresh();check()}}
-let del=el('button',x,'移除 Remove');del.onclick=()=>{if(confirm('移除此校時設定？ Remove sync?')){s.clips.splice(i,1);clips();refresh()}}
+let del=el('button',x,'移除 Remove');del.className='danger';del.onclick=()=>{if(confirm('移除此校時設定？ Remove sync?')){s.clips.splice(i,1);clips();refresh()}}
 let warn=el('small',x);function check(){warn.textContent=c.end&&Date.parse(c.end)<=Date.parse(c.start)?'⚠ 停止時間須晚於開始 Check end time':''}check()
 })}
 $('add').onclick=()=>{s.clips.push({name:'Clip '+(s.clips.length+1),start:s.rows.find(r=>r.t)?.t||local(),end:''});clips();refresh()}
@@ -182,7 +210,7 @@ s=item.session;db.splice(item.i,0,s);openSession();showRecovery()
 }
 const isBlank=r=>!r.v.replace(/[\s\u200b\u2060\ufeff]/gu,'')
 function notice(text,ask=false){
-$('cleanPanel').hidden=false;$('cleanMsg').textContent=text
+$('cleanPanel').hidden=false;requestAnimationFrame(()=>$('cleanPanel').scrollIntoView({block:'nearest'}));$('cleanMsg').textContent=text
 $('cleanActions').style.display=ask?'flex':'none'
 }
 $('noClean').onclick=()=>{$('cleanPanel').hidden=true}
@@ -208,7 +236,7 @@ const h=removed.spare
 if(h&&s.rows.includes(h)&&!h.v&&!h.t&&!h.g)s.rows.splice(s.rows.indexOf(h),1)
 for(let {r,i} of removed.items)s.rows.splice(i,0,r)
 removed=null;openSession(false);notice('已復原空白列。 Blank rows restored.')}}
-function openSession(focusLast=true){displayMode();$('memo').value=typeof s.memo==='string'?s.memo:'';$('memo').scrollTop=0;hint();$('cleanPanel').hidden=true;$('undo').hidden=!removed||removed.session!==s;let x=$('sessions');x.replaceChildren();options(x,db.map(z=>z.name));x.selectedIndex=db.indexOf(s);$('titleField').value=s.name;$('filter').selectedIndex=0;clips();stats();draw(focusLast&&!plainMode?s.rows.length-1:-1);save()}
+function openSession(focusLast=true){$('manage').open=false;displayMode();$('memo').value=typeof s.memo==='string'?s.memo:'';$('memo').scrollTop=0;hint();$('cleanPanel').hidden=true;$('undo').hidden=!removed||removed.session!==s;let x=$('sessions');x.replaceChildren();options(x,db.map(z=>z.name));x.selectedIndex=db.indexOf(s);$('titleField').value=s.name;$('filter').selectedIndex=0;clips();stats();draw(focusLast&&!plainMode?s.rows.length-1:-1);save()}
 $('sessions').onchange=e=>{s=db[e.target.selectedIndex];openSession()}
 $('titleField').oninput=e=>{s.name=e.target.value;hint();$('sessions').selectedOptions[0].textContent=s.name;save()}
 const titleInput=$('titleField')
