@@ -134,16 +134,25 @@ header{display:flex;align-items:center;gap:12px}#status{font-size:13px;color:#d2
 @media(max-width:980px){.sessionbar{grid-template-columns:minmax(0,1fr) auto}.sessionbar label:first-child,.sessionbar .rename{grid-column:1/-1}}
 @media(max-width:900px){.quoteLine{gap:8px;margin:10px 0 14px}#filterbar{order:1}#quoteTip{order:2;flex-basis:100%}#filterbar label{font-size:0}#filter{font-size:16px;max-width:142px}#counter{gap:7px}#quotes{font-size:14px}}
 @media(max-width:374px){#camp{font-size:12px}#filterbar{order:3;width:100%}#filter{width:100%;max-width:100%}}
+#camp{background:#edf0f2;color:#454c55}
+#intro{border:1px solid #cfdff2;background:#edf4ff;border-radius:13px}
+#privacy{margin:0;background:transparent}
+#guide{margin:0;border:0;border-top:1px solid #cfdff2;border-radius:0;background:transparent;color:#243e5d}
+#guide summary{color:#164b90}#guide small{color:#425c78}#guide ol{padding-bottom:14px}
+#divider{border:none;border-top:1px solid #acc3b9;margin:20px 0}
+.delivery .autoDate{color:#174f9a;font-weight:700}
+.memoHead label{font-size:14px;color:#38564e}.memoHead input{font-size:16px;margin-left:6px}
+@media(max-width:760px){#divider{margin:14px 0}#guide{padding:0 12px}.memoHead label{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.memoHead input{flex:1;min-width:112px;margin:0}.bottom .support{margin-inline:auto}}
 </style>
-<div id=camp lang=en>Designed for <b>Global Tzu Ching Camp 2026</b></div>
+<div id=camp lang=en>Designed for <b>2026 Global Tzu Ching Camp</b></div>
 <header><b><strong>◉</strong> Conference Live Logger</b><span id=status></span><strong id=live></strong><div id=now><span id=today></span><time id=clock></time></div></header>
 <main><div id=alert></div>
-<aside id=privacy><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-4-11 3 3 5-5"/></svg><div><b>同一網址，各自記錄 · Same link, separate notes</b>
+<div id=intro><aside id=privacy><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-4-11 3 3 5-5"/></svg><div><b>同一網址，各自記錄 · Same link, separate notes</b>
 <p>筆記只在這個瀏覽器自動暫存，下載後才有檔案。<br>Notes stay in this browser. Download a copy to keep a file.</p></div></aside>
 <details id=guide><summary>第一次使用？看 3 步驟 · Quick start</summary>
 <ol><li>先填姓名，再在日期後輸入場次名稱（例：1220_開幕）。下一場按「＋ 新場次」。<small>Enter your name, then name the session, e.g. 1220_Opening. Choose New session for the next talk.</small></li>
 <li>開始打字就會記下時間。按 Enter 或「下一段」分開記錄每句金句，再選「❝ 金句」。多人分享時可加上講者姓名。<small>The first keystroke sets the time. Press Enter or tap Next for each new quote and tag it Quote. Add names if several people speak.</small></li>
-<li>場後寫摘要，再下載 Excel 留底。交給剪輯組時，下載 CSV，開啟 Google Drive 後自行上傳。<small>Write your summary and download Excel for your records. For the editor, download the CSV and upload it to Google Drive.</small></li></ol></details>
+<li>場後寫摘要，再下載 Excel 留底。交給剪輯組時，下載 CSV，開啟 Google Drive 後自行上傳。<small>Write your summary and download Excel for your records. For the editor, download the CSV and upload it to Google Drive.</small></li></ol></details></div><hr id=divider>
 <article id=workspace aria-label="場次記錄 Session workspace"><div class="bar sessionbar"><label>聽打者姓名 Logger name<input id=writer size=16 placeholder="姓名 Name"></label><label>選擇場次 · My sessions<select id=sessions></select></label><button id=newSession>＋ 新場次 New session</button><label class=rename>場次名稱 Session name · MMDD_Session Name<input id=titleField placeholder="例：1220_開幕典禮"></label></div>
 <div id=recovery hidden><div role=status><div id=deletedLabel></div><small>重新整理前可復原 · Undo before refreshing</small></div><button id=recover>復原 Undo</button></div>
 <div id=modes role=group aria-label="筆記模式 Note mode"><button id=showLive aria-pressed=true aria-controls=timed>現場聽打 Live notes</button><button id=showPlain aria-pressed=false aria-controls=plain>場後摘要 Summary</button></div>
@@ -154,7 +163,7 @@ header{display:flex;align-items:center;gap:12px}#status{font-size:13px;color:#d2
 <div class="bar under"><small>Enter 下一段 Next　·　Shift + Enter 換行 New line</small><button id=undo hidden>復原 Undo</button><button id=clean class=danger>清除空白列 Clear blank rows</button></div><div id=cleanPanel hidden role=status style="padding:12px;background:white;border-radius:10px;margin-bottom:12px"><span id=cleanMsg></span><div class=bar id=cleanActions><button id=noClean>取消 Cancel</button><button class=danger id=yesClean>確定清除 Confirm</button></div></div>
 </div>
 <div id=plain hidden>
-<div class="bar memoHead"><b>摘要 Summary · 5W1H</b></div>
+<div class="bar memoHead"><b>摘要 Summary · 5W1H</b><label class=push>摘要撰寫人 Author <input id=author size=15 placeholder="補姓名 Add name"></label></div>
 <div id=questions><div><b>Who</b> 誰參與或分享？</div><div><b>What</b> 發生了什麼事？</div><div><b>When</b> 什麼時候？</div><div><b>Where</b> 在哪裡？</div><div><b>Why</b> 為什麼要做？</div><div><b>How</b> 如何進行？</div></div><button id=outline>＋ 插入提綱 Insert outline</button><textarea id=memo aria-label="摘要 Summary" placeholder="寫下本場重點，或插入 5W1H 提綱。&#10;Write freely or insert the 5W1H outline."></textarea>
 <small id=saveMemo role=status></small></div>
 <div class="bar delivery">
@@ -171,7 +180,7 @@ header{display:flex;align-items:center;gap:12px}#status{font-size:13px;color:#d2
 <p>要換電腦或手機？先下載一份備份檔，裡面有這個瀏覽器的所有場次。<br>Save all sessions in this browser to one file, including notes, summaries, names, tags and video timings.</p>
 <button id=backup>下載所有場次備份 · Back up all sessions (JSON)</button>
 <p>換裝置時，在新裝置選擇這份備份檔。原有場次會保留，重複匯入會多一份。<br>On your new device, select the backup file. Existing sessions stay intact. Importing twice creates duplicates.</p>
-<button id=restore>選擇備份檔還原 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><details id=manage><summary>刪除本場次 · Delete session</summary><p>刪除會一併移除本場的聽打、摘要及影片校時。<br>Deleting this session removes its live notes, summary and video timings.</p><button class=danger id=deleteSession>刪除本場次 Delete session</button></details></div><div class="bar bottom"><small>Conference Live Logger <span>v2.6</span></small><div class="push support"><small>Found a bug?</small><a href="https://wa.me/6597769617?text=found%20a%20bug%20on%20live%20logger%20" target="_blank" rel="noopener noreferrer" aria-label="Report a bug via WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.1 8L3 21l1.4-5A9 9 0 1 1 21 11.5Z"/><path d="M7.5 11.5h2m1.5 0h2m1.5 0h2"/></svg><span class=contact>Report a bug via WhatsApp</span> <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div></footer>
+<button id=restore>選擇備份檔還原 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><details id=manage><summary>刪除本場次 · Delete session</summary><p>刪除會一併移除本場的聽打、摘要及影片校時。<br>Deleting this session removes its live notes, summary and video timings.</p><button class=danger id=deleteSession>刪除本場次 Delete session</button></details></div><div class="bar bottom"><small>Conference Live Logger <span>v2.7</span></small><div class="push support"><a href="https://wa.me/6597769617?text=found%20a%20bug%20on%20live%20logger%3A" target="_blank" rel="noopener noreferrer" aria-label="Report a bug via WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.1 8L3 21l1.4-5A9 9 0 1 1 21 11.5Z"/><path d="M7.5 11.5h2m1.5 0h2m1.5 0h2"/></svg><span class=contact>Report a bug via WhatsApp</span> <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
@@ -197,11 +206,17 @@ const box=$('memo')
 if(!box.value.includes('Who ｜')){box.value+=(box.value?'\n\n':'')+Array.from(document.querySelectorAll('#questions b'),b=>b.textContent+' ｜ ').join('\n');box.dispatchEvent(new Event('input'))}
 box.focus();const pos=box.value.indexOf('Who ｜')+6;box.setSelectionRange(pos,pos)
 }
-$('memo').oninput=()=>{s.memo=$('memo').value;save()}
+$('author').oninput=()=>{s.memoAuthor=$('author').value.trim();save()}
+$('memo').oninput=()=>{
+if(!s.memo&&s.memoAuthor===undefined&&$('memo').value.trim()){
+ s.memoAuthor=$('writer').value.trim();$('author').value=s.memoAuthor
+}
+s.memo=$('memo').value;save()}
+function authorName(){return typeof s.memoAuthor==='string'?s.memoAuthor.trim():''}
 function summaryWord(){
  const xml=v=>String(v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
  const para=(text,size,colour,bold=false)=>'<w:p><w:pPr><w:spacing w:after="120" w:line="340" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:eastAsia="Microsoft JhengHei"/>'+(bold?'<w:b/>':'')+'<w:color w:val="'+colour+'"/><w:sz w:val="'+size+'"/></w:rPr><w:t xml:space="preserve">'+xml(text).replaceAll('\t','</w:t><w:tab/><w:t xml:space="preserve">')+'</w:t></w:r></w:p>'
- const body=para('場後摘要  /  SESSION SUMMARY',20,'347467',true)+para(s.name,36,'164E45',true)+s.memo.split(/\r\n?|\n/).map(t=>para(t,24,'233C38')).join('')
+ const body=para('場後摘要  /  SESSION SUMMARY',20,'347467',true)+para(s.name,36,'164E45',true)+(authorName()?para('摘要撰寫人 Author · '+authorName(),22,'347467',false):'')+s.memo.split(/\r\n?|\n/).map(t=>para(t,24,'233C38')).join('')
  return packWorkbook({
  '[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
  '_rels/.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
@@ -211,6 +226,7 @@ function summaryWord(){
 $('word').onclick=()=>download(s.name+'_Summary.docx',summaryWord(),'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
 function hint(){
 let m=/^(\d\d)(\d\d)_/.exec(s.name),d=m&&new Date(2000,+m[1]-1,+m[2]),ok=m&&d.getMonth()+1===+m[1]&&d.getDate()===+m[2]
+for(const id of ['dayHint','dayEn'])$(id).classList.toggle('autoDate',!!ok)
 $('dayHint').textContent=ok?' '+m[1]+' 月 '+m[2]+' 日 ':'場次當天'
 $('dayEn').textContent=ok?d.toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'the session date'
 }
@@ -300,7 +316,7 @@ $('recover').onclick=()=>{
 const item=deleted.pop()
 if(!item)return
 const h=item.placeholder
-if(h&&db.includes(h)&&!h.memo&&!h.clips.length&&h.rows.every(r=>!r.v&&!r.g&&!r.t)&&h.name===fresh(1).name)db.splice(db.indexOf(h),1)
+if(h&&db.includes(h)&&!h.memo&&!h.memoAuthor&&!h.clips.length&&h.rows.every(r=>!r.v&&!r.g&&!r.t)&&h.name===fresh(1).name)db.splice(db.indexOf(h),1)
 s=item.session;db.splice(item.i,0,s);openSession();showRecovery()
 }
 const isBlank=r=>!r.v.replace(/[\s\u200b\u2060\ufeff]/gu,'')
@@ -331,7 +347,7 @@ const h=removed.spare
 if(h&&s.rows.includes(h)&&!h.v&&!h.t&&!h.g)s.rows.splice(s.rows.indexOf(h),1)
 for(let {r,i} of removed.items)s.rows.splice(i,0,r)
 removed=null;openSession(false);notice('已復原空白列。 Blank rows restored.')}}
-function openSession(focusLast=true){$('csvResult').textContent='';$('manage').open=false;displayMode();$('memo').value=typeof s.memo==='string'?s.memo:'';$('memo').scrollTop=0;hint();$('cleanPanel').hidden=true;$('undo').hidden=!removed||removed.session!==s;let x=$('sessions');x.replaceChildren();options(x,db.map(z=>z.name));x.selectedIndex=db.indexOf(s);$('titleField').value=s.name;$('filter').selectedIndex=0;clips();stats();draw(focusLast&&!plainMode?s.rows.length-1:-1);save()}
+function openSession(focusLast=true){$('csvResult').textContent='';$('manage').open=false;displayMode();$('author').value=authorName();$('memo').value=typeof s.memo==='string'?s.memo:'';$('memo').scrollTop=0;hint();$('cleanPanel').hidden=true;$('undo').hidden=!removed||removed.session!==s;let x=$('sessions');x.replaceChildren();options(x,db.map(z=>z.name));x.selectedIndex=db.indexOf(s);$('titleField').value=s.name;$('filter').selectedIndex=0;clips();stats();draw(focusLast&&!plainMode?s.rows.length-1:-1);save()}
 $('sessions').onchange=e=>{s=db[e.target.selectedIndex];openSession()}
 $('titleField').oninput=e=>{s.name=e.target.value;hint();$('sessions').selectedOptions[0].textContent=s.name;save()}
 const titleInput=$('titleField')
@@ -437,7 +453,7 @@ function makeWorkbook(){
  'xl/workbook.xml':'<workbook xmlns="'+ns+'" xmlns:r="'+rel+'"><sheets><sheet name="聽打 Timestamps" sheetId="1" r:id="rId1"/><sheet name="摘要 Summary" sheetId="2" r:id="rId2"/></sheets></workbook>',
  'xl/styles.xml':'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF164E45"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="1" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
  'xl/worksheets/sheet1.xml':sheet(logRows(),[28,24,22,18,72,24,24]),
- 'xl/worksheets/sheet2.xml':sheet([['摘要 Summary · '+s.name],[s.memo||'']],[105])}
+ 'xl/worksheets/sheet2.xml':sheet([['摘要 Summary · '+s.name+(authorName()?'  /  摘要撰寫人 Author · '+authorName():'')],[s.memo||'']],[105])}
  files['[Content_Types].xml']='<Types xmlns="'+base+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+['workbook','styles','worksheets/sheet1','worksheets/sheet2'].map((path,i)=>'<Override PartName="/xl/'+path+'.xml" ContentType="'+mime+(['sheet.main','styles'][i]||'worksheet')+'+xml"/>').join('')+'</Types>'
  return packWorkbook(files)
 }
