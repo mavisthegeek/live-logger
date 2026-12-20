@@ -151,6 +151,13 @@ header{display:flex;align-items:center;gap:12px}#status{font-size:13px;color:#d2
 @media(min-width:981px){.sessionbar:has(#chooser[hidden]){grid-template-columns:1fr 1.6fr auto}.sessionbar:has(#chooser[hidden]) #newSession{order:1}}
 @media(max-width:980px){.sessionbar:has(#chooser[hidden])>label:first-child{grid-column:1}}
 @media(max-width:540px){.under #filterbar label{font-size:0}.under #filter{width:124px}.under{gap:4px}}
+#emptyHelp:empty{display:none}#emptyHelp{color:#58616c}
+#workspace .actions button:disabled{opacity:1;color:#586461;background:#e6ebe9;border:1px solid #ccd5d1;cursor:not-allowed}
+#workspace .actions button:is(#word,#csv):enabled{border:1px solid #88b9ac;color:#164e45;background:#fff}
+#workspace .actions button:is(#word,#csv):enabled:hover{background:#dcf0ea}
+#workspace .actions button:focus-visible{outline-offset:2px}
+#drive{background:#e4efff;color:#174479;border:1px solid #98b8df}#drive:hover{background:#d3e6ff}
+#clean{background:white;color:#9c2c38;border-color:#e5c6cb}#clean:hover{background:#fff2f3}
 </style>
 <div id=camp lang=en>Designed for <b>2026 Global Tzu Ching Camp</b></div>
 <header><b><strong>◉</strong> Conference Live Logger</b><span id=status></span><strong id=live></strong><div id=now><span id=today></span><time id=clock></time></div></header>
@@ -176,7 +183,7 @@ header{display:flex;align-items:center;gap:12px}#status{font-size:13px;color:#d2
 <small id=saveMemo role=status></small></div>
 <div class="bar delivery">
 <div><b><span class=step>1</span>下載紀錄 · Download</b><p>Excel 含聽打和摘要。交給剪輯組請選 CSV。<br>Excel includes both sheets. Choose CSV for the video editor.</p></div>
-<div class=actions><button class=primary id=xlsx>完整紀錄 · Full report<span>Excel (.xlsx)</span></button><button id=csv>僅聽打 · Live notes<span>CSV</span></button><button id=word>僅摘要 · Summary<span>Word (.docx)</span></button></div>
+<small id=emptyHelp></small><div class=actions><button class=primary id=xlsx>完整紀錄 · Full report<span>Excel (.xlsx)</span></button><button id=csv>僅聽打 · Live notes<span>CSV</span></button><button id=word>僅摘要 · Summary<span>Word (.docx)</span></button></div>
 <div class=upload><div><b><span class=step>2</span>上傳檔案 · Upload</b><p>確認內容後，請手動上傳至<strong id=dayHint>場次當天</strong>的資料夾。<br>Review your file and upload it to the folder for <strong id=dayEn>the session date</strong>.</p></div><a href="https://drive.google.com/drive/folders/141hCEsjKBWBgUNF5TxcUHq9OrpQCMmrz" target="_blank" rel="noopener noreferrer" id=drive>開啟 · Open Google Drive <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div>
 </article>
 <footer><h2>其他工具 <span>Session tools</span></h2><div id=utilities><details id=sync><summary>剪輯組｜影片校時 · Video sync　<span id=count></span></summary>
@@ -188,7 +195,7 @@ header{display:flex;align-items:center;gap:12px}#status{font-size:13px;color:#d2
 <p>要換電腦或手機？先下載一份備份檔，裡面有這個瀏覽器的所有場次。<br>Save all sessions in this browser to one file, including notes, summaries, names, tags and video timings.</p>
 <button id=backup>下載所有場次備份 · Back up all sessions (JSON)</button>
 <p>換裝置時，在新裝置選擇這份備份檔。原有場次會保留，重複匯入會多一份。<br>On your new device, select the backup file. Existing sessions stay intact. Importing twice creates duplicates.</p>
-<button id=restore>選擇備份檔還原 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><details id=manage><summary>刪除本場次 · Delete session</summary><p>刪除會一併移除本場的聽打、摘要及影片校時。<br>Deleting this session removes its live notes, summary and video timings.</p><button class=danger id=deleteSession>刪除本場次 Delete session</button></details></div><div class="bar bottom"><small>Conference Live Logger <span>v3.1</span></small><div class="push support"><a href="https://wa.me/6597769617?text=found%20a%20bug%20on%20live%20logger%3A" target="_blank" rel="noopener noreferrer" aria-label="Report a bug via WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.1 8L3 21l1.4-5A9 9 0 1 1 21 11.5Z"/><path d="M7.5 11.5h2m1.5 0h2m1.5 0h2"/></svg><span class=contact>Report a bug via WhatsApp</span> <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div></footer>
+<button id=restore>選擇備份檔還原 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><details id=manage><summary>刪除本場次 · Delete session</summary><p>刪除會一併移除本場的聽打、摘要及影片校時。<br>Deleting this session removes its live notes, summary and video timings.</p><button class=danger id=deleteSession>刪除本場次 Delete session</button></details></div><div class="bar bottom"><small>Conference Live Logger <span>v3.2</span></small><div class="push support"><a href="https://wa.me/6597769617?text=found%20a%20bug%20on%20live%20logger%3A" target="_blank" rel="noopener noreferrer" aria-label="Report a bug via WhatsApp"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.1 8L3 21l1.4-5A9 9 0 1 1 21 11.5Z"/><path d="M7.5 11.5h2m1.5 0h2m1.5 0h2"/></svg><span class=contact>Report a bug via WhatsApp</span> <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div></div></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
@@ -233,7 +240,7 @@ function summaryWord(){
  'word/document.xml':'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1200" w:bottom="1200" w:left="1300" w:right="1300"/></w:sectPr></w:body></w:document>'
  })
 }
-$('word').onclick=()=>download(s.name+'_Summary.docx',summaryWord(),'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+$('word').onclick=()=>download(reportName('docx'),summaryWord(),'application/vnd.openxmlformats-officedocument.wordprocessingml.document')
 function hint(){
 let m=/^(\d\d)(\d\d)_/.exec(s.name),d=m&&new Date(2000,+m[1]-1,+m[2]),ok=m&&d.getMonth()+1===+m[1]&&d.getDate()===+m[2]
 for(const id of ['dayHint','dayEn'])$(id).classList.toggle('autoDate',!!ok)
@@ -245,7 +252,9 @@ const n=s.rows.filter(r=>r.g===2&&r.v.trim()&&r.t).length
 if($('quotes').textContent!=='金句 Quotes · '+n)$('quotes').textContent='金句 Quotes · '+n
 $('quoteTip').textContent=plainMode?(n?'':'還沒標記金句。 No quotes tagged yet.'):'先記金句，場後再寫摘要。 Capture quotes first. Summarise later.'
 }
-function save(){quoteStatus();$('missing').hidden=true;try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').classList.remove('failed');$('alert').textContent='';$('status').textContent='✓ 自動暫存 Autosaved'}catch{$('status').classList.add('failed');$('status').textContent='⚠ 暫存失敗 Not saved';$('alert').textContent='無法暫存。請先下載備份，再關閉網頁。 Download a backup before closing this page.'}$('saveMemo').textContent=$('status').textContent;$('word').disabled=!s.memo}
+function save(){quoteStatus();$('missing').hidden=true;try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').classList.remove('failed');$('alert').textContent='';$('status').textContent='✓ 自動暫存 Autosaved'}catch{$('status').classList.add('failed');$('status').textContent='⚠ 暫存失敗 Not saved';$('alert').textContent='無法暫存。請先下載備份，再關閉網頁。 Download a backup before closing this page.'}$('saveMemo').textContent=$('status').textContent;const live=s.rows.some(r=>!isBlank(r)),summary=!isBlank({v:(s.memo||'').replace(/^(Who|What|When|Where|Why|How) *｜[ \t]*$/gm,'')})
+$('word').disabled=!summary;$('csv').disabled=!live;$('xlsx').disabled=!live&&!summary
+$('emptyHelp').textContent=!live&&!summary?'輸入聽打或摘要後即可下載。 Add live notes or a summary to download.':''}
 function tick(){
 let now=local(),clip=offset(now).join(' ').trim()
 if($('clock').dateTime!==now){
@@ -386,6 +395,15 @@ missing.focus({preventScroll:true});missing.scrollIntoView({block:'center'})
 if(missing===$('titleField'))selectName()
 }
 for(const id of ['xlsx','csv','word','backup','editedCsv'])$(id).addEventListener('click',checkFields,true)
+function reportName(ext){
+const clean=value=>value.trim().replace(/[\\/:*?"<>|\x00-\x1F]/g,'-').replace(/\s+/g,' ').replace(/[ .]+$/g,'')
+let title=clean(s.name)
+if(!/^\d{4}_/.test(title)){
+ const date=s.rows.find(r=>r.t)?.t||local()
+ title=date.slice(5,10).replace('-','')+'_'+title
+}
+return title+'_'+clean(authorName())+'.'+ext
+}
 function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
 $('backup').onclick=()=>download('Logger-'+local().replaceAll(':','-')+'.json',JSON.stringify(db),'application/json')
 function readLogCSV(raw){
@@ -438,7 +456,7 @@ $('sourceCsv').onchange=async e=>{
 }
 $('editedCsv').onclick=()=>$('csv').click()
 
-function logRows(){return [['場次 Session','現場 Local','影片 File','時間 Offset','聽打 Notes','標記 Tag','聽打者 Logger'],...s.rows.filter(r=>r.v.trim()).map(r=>[s.name,r.t.replace('T',' '),...offset(r.t),r.v,tags[r.g],r.writer||authorName()])]
+function logRows(){return [['場次 Session','現場 Local','影片 File','時間 Offset','聽打 Notes','標記 Tag','聽打者 Logger'],...s.rows.filter(r=>!isBlank(r)).map(r=>[s.name,r.t.replace('T',' '),...offset(r.t),r.v,tags[r.g],r.writer||authorName()])]
 }
 // Store UTF-8 XML parts in a ZIP without compression. No network requests.
 function packWorkbook(parts){
@@ -481,10 +499,10 @@ function makeWorkbook(){
  files['[Content_Types].xml']='<Types xmlns="'+base+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+['workbook','styles','worksheets/sheet1','worksheets/sheet2'].map((path,i)=>'<Override PartName="/xl/'+path+'.xml" ContentType="'+mime+(['sheet.main','styles'][i]||'worksheet')+'+xml"/>').join('')+'</Types>'
  return packWorkbook(files)
 }
-$('xlsx').onclick=()=>download(s.name+'.xlsx',makeWorkbook(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+$('xlsx').onclick=()=>download(reportName('xlsx'),makeWorkbook(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
 
 $('csv').onclick=()=>{let rows=logRows()
-download(s.name+'.csv','\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+download(reportName('csv'),'\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')}
 $('restore').onclick=()=>$('file').click()
 $('file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.length||!d.every(z=>typeof z.name==='string'&&Array.isArray(z.rows)&&z.rows.length&&z.rows.every(r=>typeof r.t==='string'&&typeof r.v==='string'&&tags[r.g])&&Array.isArray(z.clips)&&z.clips.every(c=>[c.name,c.start,c.end].every(v=>typeof v==='string'))))throw Error();db=db.concat(d);s=db.at(-1);openSession()}catch{window.alert('請選擇 Live Logger 的 JSON 備份檔。 Choose a Live Logger JSON backup.')}e.target.value=''}
 window.visualViewport?.addEventListener('resize',()=>{
