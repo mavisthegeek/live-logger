@@ -36,6 +36,7 @@ section{background:transparent;overflow:visible}#notes{display:grid;gap:10px;gri
 <div class="bar sessionbar"><label>切換場次 Switch session<select id=sessions></select></label><button id=newSession>＋ 新場次 New session</button><label class=rename>場次名稱 Session name · MMDD_名稱<input id=titleField placeholder="例：1220_開幕典禮"></label><label>聽打者姓名 Logger name<input id=writer size=16 placeholder="姓名 Name"></label><button class=danger id=deleteSession>刪除本場次 Delete session</button></div>
 <button hidden id=recover></button>
 <div class=bar><b>現場筆記 Live notes</b><button id=clean class=danger>清除空白列 Clear blank rows</button><button id=undo hidden>復原 Undo</button><select class=push id=filter></select></div>
+<div id=cleanPanel hidden role=status style="padding:12px;background:white;border-radius:10px;margin-bottom:12px"><span id=cleanMsg></span><div class=bar id=cleanActions><button id=noClean>取消 Cancel</button><button class=danger id=yesClean>確定清除 Confirm</button></div></div>
 <section><div class="row head"><span>首字 Start</span><span>原片 Clip / Offset</span><span>聽打 Notes</span><span>標記 Tag</span></div><div id=notes></div></section>
 <p>Enter 下一段 Next　·　Shift + Enter 換行 New line　·　空白列即時預覽，首字鎖定時間 Live until first input</p>
 <div class="bar delivery"><p>每場結束後，請下載 CSV 交給剪輯組。換裝置或瀏覽器時，筆記不會自動同步。<br>Download the CSV for your editor after each session. Notes don’t sync across devices or browsers.</p><button class="primary push" id=csv>下載本場筆記 Download CSV</button></div>
@@ -46,7 +47,7 @@ section{background:transparent;overflow:visible}#notes{display:grid;gap:10px;gri
 <p><b>想在另一台電腦繼續聽打？</b><br>先下載一個檔案，保存所有場次的筆記、聽打者姓名、標記和影片校時設定。請妥善保管這個檔案。<br>Save all sessions, names, tags and video timings in one backup file. Keep it somewhere safe.</p>
 <button id=backup>下載所有場次的備份 · Download backup (JSON)</button>
 <p><b>已經有備份檔？</b><br>選擇之前下載的 JSON 檔，所有場次都會加到清單裡。原有筆記會保留，重複匯入會多一份。<br>Choose a saved JSON backup to add all its sessions. Existing notes stay intact. Importing twice creates duplicates.</p>
-<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><div class="bar bottom"><small>Conference Live Logger · v1.10</small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer">發現問題？用 WhatsApp 聯絡 Mavis<br><span>Found a bug? Message Mavis on WhatsApp ↗</span></a></div></footer>
+<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><div class="bar bottom"><small>Conference Live Logger · v1.11</small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer">發現問題？用 WhatsApp 聯絡 Mavis<br><span>Found a bug? Message Mavis on WhatsApp ↗</span></a></div></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
@@ -138,16 +139,35 @@ const h=item.placeholder
 if(h&&db.includes(h)&&!h.clips.length&&h.rows.every(r=>!r.v&&!r.g&&!r.t)&&h.name===fresh(1).name)db.splice(db.indexOf(h),1)
 s=item.session;db.splice(item.i,0,s);openSession();showRecovery()
 }
-$('clean').onclick=()=>{
-let keep=s.rows.filter(r=>r.v.trim()),empty=s.rows.filter(r=>!r.v.trim()),last=s.rows.at(-1)
-let spare=!last.v&&!last.t&&!last.g?last:null,n=empty.length-Number(!!spare)
-if(!n){window.alert('沒有多餘空白列 No extra blank rows');return}
-if(!confirm('確定要清除本場次（含篩選隱藏）的 '+n+' 個空白列，含 '+empty.filter(r=>r.g).length+' 個標記？保留所有文字。\nClear blank rows across all tags in this session?'))return
-removed={session:s,items:s.rows.map((r,i)=>({r,i})).filter(o=>o.r!==spare&&!o.r.v.trim())}
-s.rows=[...keep,spare||blank()];openSession();$('undo').hidden=false
+const isBlank=r=>!r.v.replace(/[\s\u200b\u2060\ufeff]/gu,'')
+function notice(text,ask=false){
+$('cleanPanel').hidden=false;$('cleanMsg').textContent=text
+$('cleanActions').style.display=ask?'flex':'none'
 }
-$('undo').onclick=()=>{if(removed&&removed.session===s){for(let {r,i} of removed.items)s.rows.splice(i,0,r);removed=null;openSession()}}
-function openSession(){$('undo').hidden=!removed||removed.session!==s;let x=$('sessions');x.replaceChildren();options(x,db.map(z=>z.name));x.selectedIndex=db.indexOf(s);$('titleField').value=s.name;$('filter').selectedIndex=0;clips();stats();draw(s.rows.length-1);save()}
+$('noClean').onclick=()=>{$('cleanPanel').hidden=true}
+$('clean').onclick=()=>{
+const items=s.rows.map((r,i)=>({r,i})).filter(o=>isBlank(o.r))
+const n=items.length
+if(!n)return notice('沒有空白列。 No blank rows.')
+if(s.rows.length===1&&!items[0].r.t&&!items[0].r.g&&!items[0].r.v)return notice('只剩一個輸入框，隨時可以開始聽打。 Only the typing field remains.')
+const target=s
+notice('確定清除本場次全部 '+n+' 個空白列嗎？含 '+items.filter(o=>o.r.g).length+' 個標記及篩選隱藏的空白列。保留所有文字。 Clear '+n+' blank rows across all tags?',true)
+$('yesClean').onclick=()=>{
+if(s!==target||items.some(({r,i})=>s.rows[i]!==r||!isBlank(r)))return notice('筆記已變更，請再按一次清除。 Notes changed. Try again.')
+s.rows=s.rows.filter(r=>!isBlank(r))
+const spare=s.rows.length?null:blank()
+if(spare)s.rows.push(spare)
+removed={session:s,items,spare}
+openSession(false)
+notice('已清除 '+n+' 個空白列。 '+n+' blank row(s) cleared. '+(spare?'保留一個新的輸入框。 One new typing field remains.':''))
+}
+}
+$('undo').onclick=()=>{if(removed&&removed.session===s){
+const h=removed.spare
+if(h&&s.rows.includes(h)&&!h.v&&!h.t&&!h.g)s.rows.splice(s.rows.indexOf(h),1)
+for(let {r,i} of removed.items)s.rows.splice(i,0,r)
+removed=null;openSession(false);notice('已復原空白列。 Blank rows restored.')}}
+function openSession(focusLast=true){$('cleanPanel').hidden=true;$('undo').hidden=!removed||removed.session!==s;let x=$('sessions');x.replaceChildren();options(x,db.map(z=>z.name));x.selectedIndex=db.indexOf(s);$('titleField').value=s.name;$('filter').selectedIndex=0;clips();stats();draw(focusLast?s.rows.length-1:-1);save()}
 $('sessions').onchange=e=>{s=db[e.target.selectedIndex];openSession()}
 $('titleField').oninput=e=>{s.name=e.target.value;$('sessions').selectedOptions[0].textContent=s.name;save()}
 const titleInput=$('titleField')
