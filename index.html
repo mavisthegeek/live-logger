@@ -26,28 +26,35 @@ section{background:transparent;overflow:visible}#notes{display:grid;gap:10px;gri
 .delivery button{width:100%}footer{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 }
 @media(max-width:370px){header b{font-size:13px}.sessionbar label{font-size:12px}.row{padding:9px}.bar b{font-size:16px}}
-.delivery .actions{display:flex;flex-wrap:wrap;gap:10px;width:100%}.actions>*{flex:1 1 220px;display:flex;align-items:center;justify-content:center;min-height:46px;font:500 14px system-ui;border-radius:9px;text-align:center;padding:9px}#drive{background:#28579a;color:white;text-decoration:none}#drive:hover{background:#1e4276}.delivery strong{color:#174e48}#csv{font-size:14px}</style>
+.delivery .actions{display:flex;flex-wrap:wrap;gap:10px;width:100%}.actions>*{flex:1 1 220px;display:flex;align-items:center;justify-content:center;min-height:46px;font:500 14px system-ui;border-radius:9px;text-align:center;padding:9px}#drive{background:#28579a;color:white;text-decoration:none}#drive:hover{background:#1e4276}.delivery strong{color:#174e48}#csv{font-size:14px}#modes{display:flex;background:#e0e9e3;padding:4px;border-radius:12px;gap:4px;margin:20px 0 12px}#modes button{flex:1;min-height:44px;border:none;background:transparent;color:#30564c;font-weight:600}#modes [aria-pressed=true]{background:#164e45;color:white}#plain{background:white;border:1px solid #d6dfd8;border-radius:12px;padding:14px}#memo{overflow:auto;resize:vertical;min-height:220px;height:46vh;height:46dvh;line-height:1.8;background:white;padding:12px;border:1px solid #dae3df;border-radius:8px;display:block}#memo:focus{outline:2px solid #438978}#plain p{margin-top:0}#plain .bar{margin-bottom:0}#plain button:disabled{opacity:.55}#timed[hidden],#plain[hidden],#sync[hidden]{display:none}@media(max-width:500px){#modes button{font-size:13px;padding:6px}#plain{padding:10px}}
+</style>
 <header><b><strong>◉</strong> Conference Live Logger</b><span class=push id=status></span><span>現在 Now <time id=clock></time></span><strong id=live></strong></header>
 <main><div id=alert></div>
 <details id=guide><summary>第一次使用？看 3 步驟 · Quick start</summary>
 <ol><li>在日期後填寫場次名稱，例如「1220_開幕典禮」。下一場按「＋ 新場次」。<small>Use MMDD_Session Name, e.g. 1220_Opening. For the next one, choose ＋ New session.</small></li>
-<li>填寫聽打者姓名，開始打字。每段第一個字會記下時間。按 Enter 或手機上的「下一段」開新段，Shift + Enter 在同一段換行。<small>Enter your name and type. The first character sets the time. Press Enter or tap Next on mobile. Shift + Enter adds a line.</small></li>
+<li>只想寫筆記？選「自由筆記」，按 Enter 就能換行。需要時間戳時，選「聽打」，填寫聽打者姓名，開始打字。每段第一個字會記下時間。按 Enter 或手機上的「下一段」開新段，Shift + Enter 在同一段換行。<small>Choose Notes for plain text, or Live notes for timestamped entries. Enter your name for live notes. The first character sets the time. Press Enter or tap Next on mobile. Shift + Enter adds a line.</small></li>
 <li>結束後按「下載本場筆記」，再開啟 Google Drive，選擇場次當天的資料夾並上傳 CSV。若要對照影片，先到頁底「影片校時」填入實際開錄時間，再下載。<small>Download the CSV, then open Google Drive and upload it to the folder for the session date. For video offsets, enter the recording start time under Video sync before downloading.</small></li></ol></details>
 <div class="bar sessionbar"><label>切換場次 Switch session<select id=sessions></select></label><button id=newSession>＋ 新場次 New session</button><label class=rename>場次名稱 Session name · MMDD_Session Name<input id=titleField placeholder="例：1220_開幕典禮"></label><label>聽打者姓名 Logger name<input id=writer size=16 placeholder="姓名 Name"></label><button class=danger id=deleteSession>刪除本場次 Delete session</button></div>
 <button hidden id=recover></button>
-<div class=bar><b>現場筆記 Live notes</b><button id=clean class=danger>清除空白列 Clear blank rows</button><button id=undo hidden>復原 Undo</button><select class=push id=filter></select></div>
+<div id=modes role=group aria-label="筆記模式 Note mode"><button id=showLive aria-pressed=true aria-controls=timed>聽打 Live notes</button><button id=showPlain aria-pressed=false aria-controls=plain>自由筆記 Notes</button></div>
+<div id=timed><div class=bar><button id=clean class=danger>清除空白列 Clear blank rows</button><button id=undo hidden>復原 Undo</button><select class=push id=filter></select></div>
 <div id=cleanPanel hidden role=status style="padding:12px;background:white;border-radius:10px;margin-bottom:12px"><span id=cleanMsg></span><div class=bar id=cleanActions><button id=noClean>取消 Cancel</button><button class=danger id=yesClean>確定清除 Confirm</button></div></div>
 <section><div class="row head"><span>首字 Start</span><span>原片 Clip / Offset</span><span>聽打 Notes</span><span>標記 Tag</span></div><div id=notes></div></section>
 <p>Enter 下一段 Next　·　Shift + Enter 換行 New line　·　空白列即時預覽，首字鎖定時間 Live until first input</p>
 <div class="bar delivery"><p>先下載 CSV，再開啟 Google Drive，選擇<strong id=dayHint>場次當天</strong>的資料夾並上傳剛下載的檔案。<br>Download the CSV, then open Google Drive and upload the file to the folder for <strong id=dayEn>the session date</strong>.</p><div class="actions"><button class=primary id=csv>1 · 下載本場筆記 Download CSV</button><a href="https://drive.google.com/drive/folders/141hCEsjKBWBgUNF5TxcUHq9OrpQCMmrz" target="_blank" rel="noopener noreferrer" id=drive>2 · 開啟 Google Drive ↗</a></div></div>
+</div>
+<div id=plain hidden>
+<p>每個場次各有一頁。按 Enter 換行，不記時間。筆記會自動存在這個瀏覽器，不會放進聽打 CSV。<br>One page per session. Notes save automatically in this browser without timestamps and stay out of the CSV.</p>
+<textarea id=memo aria-label="自由筆記 Notes" placeholder="在這裡寫下想法、重點或待辦事項…&#10;Jot down ideas, key points or follow-ups…"></textarea>
+<div class=bar><small id=saveMemo role=status></small><button class="primary push" id=txt>下載筆記 Download TXT</button></div></div>
 <footer><details id=sync><summary>影片校時（取得開錄時間後再填） · Video sync　<span id=count></span></summary>
 <p>請填原片實際開錄日期和時間，預填首筆時間僅供參考。每次重新錄影新增一段，停機時間可留空，預設至下一段開始。<br>Log first, sync later. Add one start per file. Optional stop times exclude gaps. Use the Mac’s local time.</p>
 <div id=segments></div><button id=add>＋ 新增影片 Add clip</button> <button class=primary id=recalc>重新計算 Recalculate</button><p id=report></p></details>
 <details id=tools><summary>換電腦或找回筆記 · Move or restore notes</summary>
-<p><b>想在另一台電腦繼續聽打？</b><br>先下載一個檔案，保存所有場次的筆記、聽打者姓名、標記和影片校時設定。請妥善保管這個檔案。<br>Save all sessions, names, tags and video timings in one backup file. Keep it somewhere safe.</p>
+<p><b>想在另一台電腦繼續聽打？</b><br>先下載一個檔案，保存所有場次的聽打紀錄、自由筆記、聽打者姓名、標記和影片校時設定。請妥善保管這個檔案。<br>Save all sessions, including plain notes, names, tags and video timings in one backup file. Keep it somewhere safe.</p>
 <button id=backup>下載所有場次的備份 · Download backup (JSON)</button>
 <p><b>已經有備份檔？</b><br>選擇之前下載的 JSON 檔，所有場次都會加到清單裡。原有筆記會保留，重複匯入會多一份。<br>Choose a saved JSON backup to add all its sessions. Existing notes stay intact. Importing twice creates duplicates.</p>
-<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><div class="bar bottom"><small>Conference Live Logger · v1.12</small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer">發現問題？用 WhatsApp 聯絡 Mavis<br><span>Found a bug? Message Mavis on WhatsApp ↗</span></a></div></footer>
+<button id=restore>從備份檔加回筆記 · Restore from backup</button><input hidden type=file accept=".json" id=file></details><div class="bar bottom"><small>Conference Live Logger · v1.13</small><a class=push href="https://wa.me/6597769617" target="_blank" rel="noopener noreferrer">發現問題？用 WhatsApp 聯絡 Mavis<br><span>Found a bug? Message Mavis on WhatsApp ↗</span></a></div></footer>
 </main>
 <script>
 const $=id=>document.getElementById(id),key='conferenceLog.local.v1',tags=['無 None','★ 重點 Highlight','❝ 金句 Quote','▶ 剪輯 Cut','▣ 畫面 B-roll','? 待查 Check']
@@ -59,13 +66,24 @@ function blank(){return {t:'',v:'',g:0}}
 function fresh(n){return {name:local().slice(5,10).replace('-','')+'_Session '+n,clips:[],rows:[blank()]}}
 let db=[fresh(1)],blocked=false
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{blocked=true}
-let s=db.at(-1)
+let s=db.at(-1),plainMode=false
+try{plainMode=sessionStorage.getItem(key+'.mode')==='plain';s=db[Number(sessionStorage.getItem(key+'.index')??-1)]||s}catch{}
+function displayMode(){
+$('timed').hidden=$('sync').hidden=plainMode;$('plain').hidden=!plainMode
+$('showLive').setAttribute('aria-pressed',String(!plainMode));$('showPlain').setAttribute('aria-pressed',String(plainMode))
+try{sessionStorage.setItem(key+'.mode',plainMode?'plain':'live');sessionStorage.setItem(key+'.index',db.indexOf(s))}catch{}
+}
+$('showLive').onclick=()=>{plainMode=false;displayMode();document.querySelectorAll('#notes textarea').forEach(size)}
+$('showPlain').onclick=()=>{plainMode=true;displayMode();$('memo').focus()}
+$('memo').oninput=()=>{s.memo=$('memo').value;save()}
+$('txt').onclick=()=>download(s.name+'_Notes.txt',s.memo,'text/plain;charset=utf-8')
+
 function hint(){
 let m=/^(\d\d)(\d\d)_/.exec(s.name),d=m&&new Date(2000,+m[1]-1,+m[2]),ok=m&&d.getMonth()+1===+m[1]&&d.getDate()===+m[2]
 $('dayHint').textContent=ok?' '+m[1]+' 月 '+m[2]+' 日 ':'場次當天'
 $('dayEn').textContent=ok?d.toLocaleDateString('en-GB',{day:'numeric',month:'long'}):'the session date'
 }
-function save(){try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').textContent='✓ 已存本機 Saved'}catch{$('status').textContent='⚠ 未存 Unsaved';$('alert').textContent='無法儲存，請立即到頁底「換電腦或找回筆記」下載備份 · Storage unavailable, back up now'}}
+function save(){try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(db));$('status').textContent='✓ 已存本機 Saved'}catch{$('status').textContent='⚠ 未存 Unsaved';$('alert').textContent='無法儲存，請立即到頁底「換電腦或找回筆記」下載備份 · Storage unavailable, back up now'}$('saveMemo').textContent=$('status').textContent;$('txt').disabled=!s.memo}
 function tick(){
 let now=local(),clip=offset(now).join(' ').trim()
 $('clock').textContent=now.slice(11)
@@ -131,7 +149,7 @@ $('recover').textContent=item?'復原刪除 Undo deletion · '+item.session.name
 }
 $('deleteSession').onclick=()=>{
 const i=db.indexOf(s),n=s.rows.filter(r=>r.v.trim()).length,c=s.clips.length
-if(i<0||!confirm('確定要刪除場次「'+s.name+'」嗎？\n將移除本場全部 '+n+' 筆筆記和 '+c+' 組影片校時設定。其他場次不受影響。\n\nDelete this session, including '+n+' notes and '+c+' video sync settings?'))return
+if(i<0||!confirm('確定要刪除場次「'+s.name+'」嗎？\n將移除本場全部 '+n+' 筆聽打紀錄、自由筆記和 '+c+' 組影片校時設定。其他場次不受影響。\n\nDelete this session, including '+n+' entries, plain notes and '+c+' video sync settings?'))return
 const item={session:s,i}
 deleted.push(item);db.splice(i,1)
 if(!db.length){item.placeholder=fresh(1);db.push(item.placeholder)}
@@ -141,7 +159,7 @@ $('recover').onclick=()=>{
 const item=deleted.pop()
 if(!item)return
 const h=item.placeholder
-if(h&&db.includes(h)&&!h.clips.length&&h.rows.every(r=>!r.v&&!r.g&&!r.t)&&h.name===fresh(1).name)db.splice(db.indexOf(h),1)
+if(h&&db.includes(h)&&!h.memo&&!h.clips.length&&h.rows.every(r=>!r.v&&!r.g&&!r.t)&&h.name===fresh(1).name)db.splice(db.indexOf(h),1)
 s=item.session;db.splice(item.i,0,s);openSession();showRecovery()
 }
 const isBlank=r=>!r.v.replace(/[\s\u200b\u2060\ufeff]/gu,'')
@@ -172,7 +190,7 @@ const h=removed.spare
 if(h&&s.rows.includes(h)&&!h.v&&!h.t&&!h.g)s.rows.splice(s.rows.indexOf(h),1)
 for(let {r,i} of removed.items)s.rows.splice(i,0,r)
 removed=null;openSession(false);notice('已復原空白列。 Blank rows restored.')}}
-function openSession(focusLast=true){hint();$('cleanPanel').hidden=true;$('undo').hidden=!removed||removed.session!==s;let x=$('sessions');x.replaceChildren();options(x,db.map(z=>z.name));x.selectedIndex=db.indexOf(s);$('titleField').value=s.name;$('filter').selectedIndex=0;clips();stats();draw(focusLast?s.rows.length-1:-1);save()}
+function openSession(focusLast=true){displayMode();$('memo').value=typeof s.memo==='string'?s.memo:'';$('memo').scrollTop=0;hint();$('cleanPanel').hidden=true;$('undo').hidden=!removed||removed.session!==s;let x=$('sessions');x.replaceChildren();options(x,db.map(z=>z.name));x.selectedIndex=db.indexOf(s);$('titleField').value=s.name;$('filter').selectedIndex=0;clips();stats();draw(focusLast&&!plainMode?s.rows.length-1:-1);save()}
 $('sessions').onchange=e=>{s=db[e.target.selectedIndex];openSession()}
 $('titleField').oninput=e=>{s.name=e.target.value;hint();$('sessions').selectedOptions[0].textContent=s.name;save()}
 const titleInput=$('titleField')
@@ -194,8 +212,9 @@ $('restore').onclick=()=>$('file').click()
 $('file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d)||!d.length||!d.every(z=>typeof z.name==='string'&&Array.isArray(z.rows)&&z.rows.length&&z.rows.every(r=>typeof r.t==='string'&&typeof r.v==='string'&&tags[r.g])&&Array.isArray(z.clips)&&z.clips.every(c=>[c.name,c.start,c.end].every(v=>typeof v==='string'))))throw Error();db=db.concat(d);s=db.at(-1);openSession()}catch{window.alert('請選擇 Live Logger 的 JSON 備份檔。 Choose a Live Logger JSON backup.')}e.target.value=''}
 window.visualViewport?.addEventListener('resize',()=>{
 let a=document.activeElement
-if(a?.tagName==='TEXTAREA'&&matchMedia('(max-width:760px)').matches&&a.getBoundingClientRect().height<visualViewport.height-100)a.scrollIntoView({block:'center'})
+if(a?.id!=='memo'&&a?.tagName==='TEXTAREA'&&matchMedia('(max-width:760px)').matches&&a.getBoundingClientRect().height<visualViewport.height-100)a.scrollIntoView({block:'center'})
 })
-window.onresize=()=>document.querySelectorAll('textarea').forEach(size)
+window.onresize=()=>document.querySelectorAll('#notes textarea').forEach(size)
 openSession();tick()
 </script></html>
+
